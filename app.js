@@ -1021,7 +1021,7 @@ async function bSmash(b){
 }
 const BONUS2={balloon:bBalloon,safe:bSafe,tap:bTap,orb:bOrb,door:bDoor,fish:bFish,board:bBoard,race:bRace,egg:bEgg,stack:bStack,smash:bSmash};
 const BNAME={balloon:'하트 풍선',safe:'금고 털기',tap:'두꺼비 탭탭',orb:'번개 오브',door:'피라미드 문',fish:'보물 낚시',board:'주사위 보드',race:'스탬피드 레이스',egg:'용의 알',stack:'대나무 탑',smash:'돼지 깨기',ladder:'사다리 보너스',wheelup:'업그레이드 휠',mini:'미니 슬롯'};
-window.__rb=(k,b)=>runBonus(k,b);window.__fc=n=>fsChoose(n);async function runBonus(k,b){if(G&&BM2[G.id]&&k===BM[G.id]&&!window.__fixB&&Math.random()<.5)k=BM2[G.id];try{if(BONUS2[k])return await BONUS2[k](b)}catch(e){console.error(e);pop.classList.remove('on');if(!fs)AUDIO.setIntense(false);return 5*b}return k==='ladder'?ladderBonus(b):k==='mini'?miniSlot(b):wheelUp(b)}
+window.__rb=(k,b)=>runBonus(k,b);window.__fc=n=>fsChoose(n);async function runBonus(k,b){if(G&&BM2[G.id]&&k===BM[G.id]&&!window.__fixB){const pk=window.__bonusPick;window.__bonusPick=null;if(pk==='B'||(pk!=='A'&&Math.random()<.5))k=BM2[G.id]}try{if(BONUS2[k])return await BONUS2[k](b)}catch(e){console.error(e);pop.classList.remove('on');if(!fs)AUDIO.setIntense(false);return 5*b}return k==='ladder'?ladderBonus(b):k==='mini'?miniSlot(b):wheelUp(b)}
 
 /* ---------- 게임별 보너스 2탄 (v5.5) ---------- */
 (()=>{const s=document.createElement('style');s.textContent=`
@@ -1392,7 +1392,7 @@ async function remoteApply(it){
  }else if(it.t==='luck'){S.luck=Math.max(.5,Math.min(20,+it.val||1));save();
  }else if(it.t==='setbal'){S.bal=Math.max(0,Math.min(1e12,+it.val||0));save();renderBal(true);
   if(it.msg)await popup(`<div class="hb">💰</div><h3>잔액이 새로 설정됐어요</h3><div class="note">"${esc(it.msg)}"</div><div class="prize">${fmt(S.bal)}</div><button class="go">확인</button>`,{cls:'hcard'});
- }else if(it.t==='force'){if(/^jk/.test(it.val)){window.JK&&JK.force(it.val.slice(2))}else if(it.val==='respin'){const P=GAMES.byId.panda;if(P)P.forceTrig=['L','U','P']}else if(it.val==='vault'){const V=GAMES.byId.vault;if(V)V.forceBurst=['g','p','r'][Math.floor(Math.random()*3)]}else if(FORCE[it.val])force=it.val;
+ }else if(it.t==='force'){if(it.val==='bonusA'||it.val==='bonusB'){window.__bonusPick=it.val.slice(-1);force='bonus'}else if(/^jk/.test(it.val)){window.JK&&JK.force(it.val.slice(2))}else if(it.val==='respin'){const P=GAMES.byId.panda;if(P)P.forceTrig=['L','U','P']}else if(it.val==='vault'){const V=GAMES.byId.vault;if(V)V.forceBurst=['g','p','r'][Math.floor(Math.random()*3)]}else if(FORCE[it.val])force=it.val;
  }
 }
 setTimeout(remoteCheck,4000);setInterval(remoteCheck,90000);
@@ -1403,7 +1403,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.5.2'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.5.4'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
@@ -1418,7 +1418,8 @@ const escH=t=>String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&a
 (()=>{const s=document.createElement('style');s.textContent=`
 .mood{margin-top:8px;cursor:pointer}.mood .mrow{display:flex;gap:10px;align-items:center;margin-top:4px}.mood .mrow img{width:44px;height:44px;flex:none;animation:bob 2.4s ease-in-out infinite}
 .mood .mrow div{flex:1;min-width:0}.mood .mrow b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mood .mrow span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;word-break:break-all}.mood .more{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:2px}
-@media (orientation:landscape){.mood .mrow img{width:36px;height:36px}.mood .mrow b{font-size:14px}.mood .mrow span{font-size:12px;-webkit-line-clamp:2}}
+@media (orientation:landscape){#lobby .mood{padding:4px 10px;margin-top:0}#lobby .mood>b{display:none}#lobby .mood .mrow{margin:0;gap:8px}.mood .mrow img{width:30px;height:30px}.mood .mrow b{font-size:13px}.mood .mrow span{font-size:11.5px;-webkit-line-clamp:1}#lobby .mood .more{display:none}#lobby .mood .mask{padding:2px;font-size:13px}#lobby #love p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+@media (orientation:landscape) and (max-height:440px){#lobby .logo span{display:none}#lobby .logo b{font-size:clamp(20px,4vw,28px)!important}#lobby .love{padding:3px 10px}#lobby #love b{font-size:12px}#lobby .ticker{padding:2px 10px}#lobby .lwheel{min-height:36px!important;padding:2px 12px!important}#lobby .lwheel small{display:none}#lobby.screen.on{row-gap:4px!important}}
 .mood .mask{display:block;text-align:center;padding:6px;border-radius:12px;background:#fff3;font-size:15px}
 .moodp .mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}
 @media (orientation:portrait){.moodp .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
