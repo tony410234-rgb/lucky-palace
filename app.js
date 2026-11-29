@@ -1181,9 +1181,52 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.3'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.4'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+/* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
+const MOODS=[
+ {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+ {k:'love',n:'설레',c:'#ff8ac0',r:'설레는 하루라니 나까지 두근두근!',f:'<path d="M35 30c-4-6-12-2-8 5l8 7 8-7c4-7-4-11-8-5zM65 30c-4-6-12-2-8 5l8 7 8-7c4-7-4-11-8-5z" fill="#ff2a6a"/><path d="M38 56q12 12 24 0" stroke="#8a1a4a" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+ {k:'calm',n:'평온해',c:'#8ee0c0',r:'편안한 하루 보내고 있구나, 다행이야~',f:'<path d="M30 38q5 5 10 0M60 38q5 5 10 0" stroke="#1a5a4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 56q12 8 24 0" stroke="#1a5a4a" stroke-width="5" fill="none" stroke-linecap="round"/>'},
+ {k:'tired',n:'피곤해',c:'#c8b0ff',r:'오늘 많이 피곤했구나, 푹 쉬어 소현아.',f:'<path d="M28 38h14M58 38h14" stroke="#4a2a8a" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="7" ry="5" fill="#4a2a8a"/><text x="74" y="22" font-size="16" font-weight="900" font-family="Arial" fill="#4a2a8a">z</text><text x="84" y="12" font-size="12" font-weight="900" font-family="Arial" fill="#4a2a8a">z</text>'},
+ {k:'sad',n:'우울해',c:'#8ac8ff',r:'우울한 날엔 내가 꼭 안아줄게.',f:'<circle cx="36" cy="38" r="5" fill="#1a3a6a"/><circle cx="64" cy="38" r="5" fill="#1a3a6a"/><path d="M38 62q12-10 24 0" stroke="#1a3a6a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 46q-4 8 0 10q4-2 0-10z" fill="#3a8aff"/>'},
+ {k:'angry',n:'화나',c:'#ff8a7a',r:'누가 우리 소현이 화나게 했어! 내가 혼내줄게.',f:'<path d="M28 30l14 6M72 30l-14 6" stroke="#6a1010" stroke-width="5" stroke-linecap="round"/><circle cx="37" cy="42" r="4.5" fill="#6a1010"/><circle cx="63" cy="42" r="4.5" fill="#6a1010"/><path d="M38 62q12-8 24 0" stroke="#6a1010" stroke-width="5" fill="none" stroke-linecap="round"/>'}];
+const moodSVG=m=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${m.c}" stroke="#fff" stroke-width="4"/><ellipse cx="22" cy="54" rx="7" ry="4" fill="#ff6a9a" opacity=".45"/><ellipse cx="78" cy="54" rx="7" ry="4" fill="#ff6a9a" opacity=".45"/>${m.f}<path d="M22 26q8-10 20-12" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></svg>`;
+const dayKey=()=>{const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)};
+const escH=t=>String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+(()=>{const s=document.createElement('style');s.textContent=`
+.mood{margin-top:8px;cursor:pointer}.mood .mrow{display:flex;gap:10px;align-items:center;margin-top:4px}.mood .mrow img{width:44px;height:44px;flex:none;animation:bob 2.4s ease-in-out infinite}
+.mood .mrow div{flex:1;min-width:0}.mood .mrow b{display:block;font-size:16px}.mood .mrow span{display:block;font-size:14px;word-break:break-all}
+.mood .mask{display:block;text-align:center;padding:6px;border-radius:12px;background:#fff3;font-size:15px}
+.moodp .mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}
+@media (orientation:portrait){.moodp .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.moodp .mgrid button{background:#fff2;border:3px solid transparent;border-radius:16px;padding:4px 2px;color:#fff;font:400 14px Jua,sans-serif}
+.moodp .mgrid button img{width:100%;max-width:64px;display:block;margin:0 auto}.moodp .mgrid button.on{border-color:#fff;background:#fff4;transform:scale(1.06)}
+.moodp textarea{width:100%;box-sizing:border-box;border-radius:12px;border:0;padding:10px;font:400 16px Jua,sans-serif;resize:none;height:64px}
+.moodp .mnote{font-size:12px;opacity:.85;margin:4px 0}
+.mhist{max-height:52vh;overflow:auto;text-align:left}.mhist div{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #fff3}.mhist img{width:34px;height:34px;flex:none}.mhist small{opacity:.8;display:block}`;document.head.appendChild(s)})();
+function renderMood(){let el=$('mood');if(!el){el=document.createElement('div');el.className='love mood';el.id='mood';$('love').after(el);el.onclick=()=>{const m=S.mood;if(m&&m.day===dayKey())moodHist();else moodAsk(true)}}
+ const m=S.mood,her=(window.LOVE||{}).her||'소현';
+ if(m&&m.day===dayKey()){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>`}
+ else el.innerHTML=`<b>오늘의 기분</b><span class="mask">눌러서 오늘 기분 알려주기 💕</span>`}
+async function moodAsk(manual){
+ if(S.mood&&S.mood.day===dayKey())return;const her=(window.LOVE||{}).her||'소현';
+ let pick=null;
+ await new Promise(res=>{pop.innerHTML=`<div class="card moodp"><h3>${her}아 반가워!<br>오늘 너의 기분은 어때?</h3><div class="mgrid" id="mg">${MOODS.map((m,i)=>`<button data-i="${i}"><img src="${U(moodSVG(m))}" alt="">${m.n}</button>`).join('')}</div>
+  <textarea id="mt" maxlength="80" placeholder="한 줄로 오늘 이야기를 남겨줘 (선택)"></textarea><p class="mnote">한 번 저장하면 내일까지 바꿀 수 없어요</p><div class="btns"><button class="go" id="msave" disabled style="white-space:nowrap;min-width:140px">저장하기</button>${manual?'<button class="sm" id="mlater">나중에</button>':''}</div></div>`;
+  pop.classList.add('on');pop.onclick=null;
+  $('mg').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=MOODS[+b.dataset.i];[...$('mg').children].forEach(x=>x.classList.toggle('on',x===b));$('msave').disabled=false;sfx.click();AUDIO.tone(880+(+b.dataset.i)*80,.12,0,'sine',.06)};
+  if(manual)$('mlater').onclick=()=>{pop.classList.remove('on');res()};
+  $('msave').onclick=()=>{if(!pick)return;const t=($('mt').value||'').trim().slice(0,80),d=new Date(Date.now()+9*3600e3);
+   S.mood={day:dayKey(),k:pick.k,t,time:`${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}`};S.moods=(S.moods||[]).concat([S.mood]).slice(-60);save();
+   try{if(window.NET&&NET.ok()&&!NET.mock)NET.req('PUT','mood/'+S.mood.day,{...S.mood,at:Date.now()}).catch(()=>{})}catch(e){}
+   pop.classList.remove('on');renderMood();heartRain(30);sfx.lvl();speak(pick.r,'dealer');toast('오늘의 기분 저장 완료!',1600);res()}});
+}
+function moodHist(){const L=(S.moods||[]).slice().reverse();
+ popup(`<h3>지난 기분 기록</h3><div class="mhist">${L.map(m=>{const M=MOODS.find(x=>x.k===m.k)||MOODS[0];return `<div><img src="${U(moodSVG(M))}" alt=""><span><b>${m.day} · ${M.n}</b><small>${m.t?escH(m.t):''}</small></span></div>`}).join('')||'<p>아직 기록이 없어요</p>'}</div><button class="go">닫기</button>`)}
+renderMood();
+
 (async()=>{const L=window.LOVE||{};heartRain(46);
  await popup(`<div class="hb">💝</div><h3>${(L.welcome||'웰컴 자기야 오늘도 사랑해🥰')}</h3><div class="sig">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'wel'});
- AUDIO.init();[784,988,1175,1568].forEach((f,i)=>AUDIO.tone(f,.3,i*.12,'sine',.08));heartRain(24);})();
+ AUDIO.init();[784,988,1175,1568].forEach((f,i)=>AUDIO.tone(f,.3,i*.12,'sine',.08));heartRain(24);await sleep(700);await moodAsk(false);})();
 AUDIO.play('lobby');
 }

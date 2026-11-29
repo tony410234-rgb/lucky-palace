@@ -54,6 +54,11 @@ ol{padding-left:20px;margin:6px 0;font-size:13px;line-height:1.7;color:#e8d8ff}
 
 <div id="main" class="hide">
  <div class="card">
+  <h2><span data-i="💕"></span>소현이 오늘의 기분</h2>
+  <div id="moodBox" class="hint">불러오는 중…</div>
+  <button class="go pink" id="moodRe" style="margin-top:8px">새로고침</button>
+ </div>
+ <div class="card">
   <h2><span data-i="🎁"></span>코인 선물</h2>
   <div class="chips" id="amtChips"></div>
   <label>금액 직접 입력</label><input id="amt" type="number" inputmode="numeric" value="100000">
@@ -131,6 +136,13 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const icon=k=>{try{if(typeof ICONS==='undefined'||!ICONS[k])return '';const defs=(typeof GAMES!=='undefined'&&GAMES.DEFS||'')+(typeof ICDEFS!=='undefined'?ICDEFS:'');
  return `<img alt="" src="${URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${defs}</defs>${ICONS[k]}</svg>`],{type:'image/svg+xml'}))}">`}catch(e){return ''}};
 document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+const MDB='https://taetylland-default-rtdb.asia-southeast1.firebasedatabase.app';
+const MN={happy:'행복해 😊',love:'설레 💗',calm:'평온해 🍃',tired:'피곤해 😪',sad:'우울해 😢',angry:'화나 😠'};
+async function loadMood(){const box=$('moodBox');try{const r=await fetch(MDB+'/mood.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
+ if(!d){box.textContent='아직 기록이 없어요 (소현이가 오늘 처음 접속하면 여기 떠요)';return}
+ const L=Object.keys(d).sort().slice(-7).reverse();box.innerHTML=L.map((k,i)=>{const m=d[k];const e=(m.t||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]);return `<div style="padding:6px 0;border-bottom:1px solid #fff2;${i?'opacity:.75':''}"><b>${k}${m.time?' '+m.time:''} · ${MN[m.k]||m.k}</b>${e?`<div style="margin-top:2px">“${e}”</div>`:''}</div>`}).join('')}
+ catch(e){box.textContent='불러오지 못했어요 (인터넷·Firebase 규칙 확인)'}}
+$('moodRe').onclick=loadMood;setTimeout(loadMood,300);
 
 let TOK=localStorage.getItem('tl-remote-tok')||'';
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
