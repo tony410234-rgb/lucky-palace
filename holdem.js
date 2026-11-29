@@ -219,10 +219,10 @@ function msg(t,sub=''){if(MP&&MP.role==='host'){MP.msg=t?{t,s:sub}:null;snap()}c
 function turn(i){turnI=i;snap();P.forEach(p=>sEl(p.i).classList.toggle('turn',p.i===i))}
 function rectOf(el){return el.getBoundingClientRect()}
 async function flyCard(toEl,c,down,W){const from=rectOf($('hepot')),to=rectOf(toEl);const im=document.createElement('img');im.className='hedeal';im.src=api().U(K().BACK);im.style.width=to.width+'px';im.style.height=to.height+'px';document.body.appendChild(im);
- sfx('flip');await im.animate([{transform:`translate(${from.left+from.width/2-to.width/2}px,${from.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${to.left}px,${to.top}px) rotate(0) scale(1)`}],{duration:api().T(260,160),easing:'ease-out'}).finished.catch(()=>{});im.remove();await W(0)}
+ sfx('flip');await im.animate([{transform:`translate(${from.left+from.width/2-to.width/2}px,${from.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${to.left}px,${to.top}px) rotate(0) scale(1)`}],{duration:TT(260,160),easing:'ease-out'}).finished.catch(()=>{});im.remove();await W(0)}
 async function flipIn(d,c){const img=d.querySelector('img');await d.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:110}).finished.catch(()=>{});img.src=api().U(cImg(c));sfx('flip');await d.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:110}).finished.catch(()=>{})}
 function chipFly(fromEl,toEl,n=5){const a=rectOf(fromEl),b=rectOf(toEl);for(let i=0;i<n;i++){const im=document.createElement('img');im.className='hefly';im.src=api().U(K().chipSVG(K().CHIPS[2+i%4][0]));document.body.appendChild(im);
- im.animate([{transform:`translate(${a.left+a.width/2}px,${a.top+a.height/2}px)`},{transform:`translate(${b.left+b.width/2}px,${b.top+b.height/2}px)`}],{duration:api().T(480,280),delay:i*55,easing:'ease-in-out'}).onfinish=()=>{im.remove();sfx2('chip',1)}}}
+ im.animate([{transform:`translate(${a.left+a.width/2}px,${a.top+a.height/2}px)`},{transform:`translate(${b.left+b.width/2}px,${b.top+b.height/2}px)`}],{duration:TT(480,280),delay:i*55,easing:'ease-in-out'}).onfinish=()=>{im.remove();sfx2('chip',1)}}}
 function placeDB(){const [x,y]=toward(btn,.2);const d=$('hedb');d.style.left=(x+(btn===0?7:btn<3?3:-3))+'%';d.style.top=y+'%'}
 
 /* ---------- 내 족보 표시 ---------- */
@@ -255,8 +255,9 @@ const live=()=>P.filter(p=>p.inh&&!p.folded);
 const nextIdx=(i,f)=>{for(let k=1;k<=5;k++){const j=(i+k)%5;if(f(P[j]))return j}return i};
 function put(p,a){a=Math.min(a,p.stack);p.stack-=a;p.bet+=a;p.total+=a;pot+=a;if(!p.stack)p.allin=true;paint(p);paintPot()}
 
+const SPD=.85,TT=(a,b)=>api().T(a*SPD,b*SPD);
 const talkLeft=()=>{try{return api().speechLeft()}catch(e){return 0}};
-async function decideAI(p,W){await W(Math.max(api().T(1000+Math.random()*700,400),talkLeft()+250));
+async function decideAI(p,W){await W(Math.max(TT(1000+Math.random()*700,400),talkLeft()+170));
  const tc=cur-p.bet,lv=live().length,nOpp=lv-1;const eq=equity(p.hole,board,nOpp,board.length?220:160);const rel=eq*lv+(Math.random()-.5)*.25;
  const po=tc/(pot+tc);const r=Math.random();const raiseTo=f=>{let v=cur+Math.max(minR,Math.round((pot+tc)*f/T.sb)*T.sb);if(!board.length)v=Math.max(v,cur+(cur<=T.bb?T.bb*2:minR));return Math.min(v,p.stack+p.bet)};
  if(tc===0){if(rel>1.55-p.aggr*.3&&r<.6+p.aggr*.3)return {t:'raise',to:raiseTo(.45+Math.random()*.5)};if(rel<.9&&r<p.bluff*.22)return {t:'raise',to:raiseTo(.5)};return {t:'check'}}
@@ -297,12 +298,12 @@ const sfx2=(k,...x)=>{try{api().sfx(k,...x)}catch(e){}};
 async function betRound(first,W){let i=first,g=0;
  while(g++<300){const lv=live();if(lv.length<=1)return;const able=lv.filter(p=>!p.allin);if(!able.length)return;
   if(able.every(p=>p.acted&&p.bet===cur))return;if(able.length===1&&able[0].bet>=cur&&lv.length>1&&(able[0].acted||lv.every(q=>q.allin||q===able[0])))return;
-  const p=P[i];if(p.inh&&!p.folded&&!p.allin&&!(p.acted&&p.bet===cur)){turn(p.i);const a=p.i===0?await decideMe():p.remote?await decideRemote(p,W):await decideAI(p,W);await W(0);apply(p,a);turn(-1);await W(Math.max(api().T(600,250),talkLeft()+150))}
+  const p=P[i];if(p.inh&&!p.folded&&!p.allin&&!(p.acted&&p.bet===cur)){turn(p.i);const a=p.i===0?await decideMe():p.remote?await decideRemote(p,W):await decideAI(p,W);await W(0);apply(p,a);turn(-1);await W(Math.max(TT(600,250),talkLeft()+150))}
   i=(i+1)%5}}
 
-async function collect(W){const any=P.some(p=>p.bet);if(any){evt({t:'col',bs:P.filter(p=>p.bet).map(p=>p.i)});sfx2('chipSlide');P.forEach(p=>{if(p.bet)chipFly($('heb'+p.i),$('hepot'),2)});await W(api().T(450,250))}P.forEach(p=>{p.bet=0;p.acted=false;paint(p)});cur=0;minR=T.bb}
+async function collect(W){const any=P.some(p=>p.bet);if(any){evt({t:'col',bs:P.filter(p=>p.bet).map(p=>p.i)});sfx2('chipSlide');P.forEach(p=>{if(p.bet)chipFly($('heb'+p.i),$('hepot'),2)});await W(TT(450,250))}P.forEach(p=>{p.bet=0;p.acted=false;paint(p)});cur=0;minR=T.bb}
 
-async function dealBoard(n,W){const slots=$('heboard').children;for(let k=0;k<n;k++){const c=deck.pop();board.push(c);const sl=slots[board.length-1];await flyCard(sl,c,true,W);const d=cardDiv(c,true);sl.appendChild(d);await flipIn(d,c);await W(api().T(90,40))}myInfo()}
+async function dealBoard(n,W){const slots=$('heboard').children;for(let k=0;k<n;k++){const c=deck.pop();board.push(c);const sl=slots[board.length-1];await flyCard(sl,c,true,W);const d=cardDiv(c,true);sl.appendChild(d);await flipIn(d,c);await W(TT(90,40))}myInfo()}
 
 let deck=[];
 async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!==gen)throw ABORT};
@@ -315,12 +316,12 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  btn=nextIdx(btn,p=>p.inh);placeDB();
  const sb=nextIdx(btn,p=>p.inh),bb=nextIdx(sb,p=>p.inh);
  put(P[sb],T.sb);act(P[sb],'SB '+short(T.sb));put(P[bb],T.bb);act(P[bb],'BB '+short(T.bb));cur=T.bb;sfx2('chip',3);if(handNo===1||Math.random()<.35)DL.say(pick(['카드 나갑니다~','자, 딜 들어갈게요~','좋은 패 들어오길!']));saveStk();
- await W(api().T(400,200));
+ await W(TT(400,200));
  for(let r=0;r<2;r++)for(let k=1;k<=5;k++){const p=P[(btn+k)%5];if(!p.inh)continue;const c=deck.pop();p.hole.push(c);const h=sEl(p.i).querySelector('.hehole');const d=cardDiv(c,true);d.style.visibility='hidden';h.appendChild(d);await flyCard(d,c,true,W);d.style.visibility='';if(p.i===0)flipIn(d,c)}
  await W(250);myInfo();
  const st=[[0,'프리플랍'],[3,'플랍'],[1,'턴'],[1,'리버']];
  for(let s=0;s<4;s++){stage=st[s][1];
-  if(s){await collect(W);if(live().length<=1)break;DL.say(['','플랍 오픈합니다~','턴 카드입니다','마지막 리버!'][s]);await W(Math.max(api().T(800,350),talkLeft()+100));await dealBoard(st[s][0],W);await W(api().T(250,100))}
+  if(s){await collect(W);if(live().length<=1)break;DL.say(['','플랍 오픈합니다~','턴 카드입니다','마지막 리버!'][s]);await W(Math.max(TT(800,350),talkLeft()+100));await dealBoard(st[s][0],W);await W(TT(250,100))}
   if(live().filter(p=>!p.allin).length>=2||(s===0)){const first=s===0?nextIdx(bb,p=>p.inh):nextIdx(btn,p=>p.inh&&!p.folded);await betRound(first,W)}
   if(live().length<=1)break}
  await collect(W);
@@ -329,12 +330,12 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  else{if(board.length<5){lv.forEach(p=>{if(!p.i)p.shown=true});for(const p of lv)if(p.i)await reveal(p);await W(400);await dealBoard(5-board.length,W);await W(400)}
   DL.say('쇼다운! 카드 오픈할게요~');lv.forEach(p=>{if(!p.i)p.shown=true});for(const p of lv)if(p.i)await reveal(p);
   lv.forEach(p=>{const e=ev7([...p.hole,...board]);p.ev=e;const sd=sEl(p.i).querySelector('.hesd');sd.textContent=p.sdT=e.cat===9?'로열 플러시':hname(e);sd.classList.add('on')});snap();
-  await W(api().T(700,300));
+  await W(TT(700,300));
   await award(pots(),W,true)}
  inHand=false;if(TOUR){const r=tourCheck();if(r){P.forEach(paint);await W(1600);await tourEnd(r);throw ABORT}}
  if(!TOUR&&!(MP&&MP.role==='guest')&&P[0].total)STATS.bet('he',P[0].total);P.forEach(paint);saveStk();
  P.forEach(p=>{if(p.i&&p.ai&&!TOUR&&p.stack<=0){p.stack=Math.round(T.buy*(.6+Math.random()*.9)/T.bb)*T.bb;setTimeout(()=>{act(p,'리바이!','c');paint(p)},1200)}});
- await W(api().T(2600,1400))}
+ await W(TT(2600,1400))}
 
 function pots(){const ins=P.filter(p=>p.inh&&p.total>0);const lv=[...new Set(ins.map(p=>p.total))].sort((a,b)=>a-b);let prev=0;const out=[];
  for(const L of lv){let amt=0;for(const p of ins)amt+=Math.min(p.total,L)-Math.min(p.total,prev);const el=live().filter(p=>p.total>=L);if(!el.length&&out.length)out[out.length-1].amt+=amt;else out.push({amt,el:el.length?el:live()});prev=L}
@@ -358,7 +359,7 @@ async function award(list,W,sd){let meWon=0,best=null;const gain=new Map(),winS=
  {const hu=wl.find(w=>!w.ai);const hn2=hu?(hu.i===0?myName():hu.nm):'';DL.say(hu?pick([`${hn2} 승리! 축하해~`,`와~ ${hn2}이가 가져갑니다!`,`역시 우리 ${hn2}이!`]):`${nm} 님 승리입니다`,true)}
  if(MP&&MP.role==='host'){const g=P[MP.G];if(gain.get(g)&&g.ev&&g.ev.cat>=6)evt({t:'big',cat:g.ev.cat,amt:gain.get(g)})}
  msg(`${nm} 승리!`,'+'+fmt(tot)+(hn?' · '+hn:''));pot=0;paintPot();
- sfx(wl.some(w=>!w.i)?'chaching':'coin');try{api().sfx('chipStack')}catch(x){}await W(api().T(1900,1000));
+ sfx(wl.some(w=>!w.i)?'chaching':'coin');try{api().sfx('chipStack')}catch(x){}await W(TT(1900,1000));
  pot=0;paintPot();
  if(meWon&&!TOUR){STATS.win('he',meWon);STATS.ev('hewin',P[0].ev&&!P[0].folded?P[0].ev.cat:-1)}
  if(meWon){const e=P[0].ev;const L=window.LOVE||{};const her=L.her||'소현';

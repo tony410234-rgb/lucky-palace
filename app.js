@@ -152,11 +152,11 @@ let LV='menu';
 function slotCards(){return GAMES.list.map(g=>`<button class="gcard c-${g.id}" data-id="${g.id}"><span class="rays"></span>${g.jp?`<span class="cjp">JACKPOT<b class="cjpv" data-g="${g.id}">0</b></span>`:''}<span class="bdg">${g.badge}</span><span class="hero">${IMG(CHARS[g.id])}</span><b class="en" style="font-family:${g.font}">${g.en}</b><span class="kn">${g.name}</span><small>${g.sub}</small></button>`).join('')}
 function renderLobby(){const c=$('cards');c.className='cards v-'+LV;
  if(LV==='menu')c.innerHTML=`<button class="mcard m-slot" data-v="slot"><span class="rays"></span><span class="mart">${ART_SLOT}</span><b>슬롯게임</b><small>${GAMES.list.length}가지 슬롯 · 잭팟 · 프리게임</small></button><button class="mcard m-card" data-v="card"><span class="rays"></span><span class="mart">${ART_CARD}</span><b>카드게임</b><small>블랙잭 · 텍사스 홀덤</small><span class="mnew">NEW</span></button>${window.JK?`<button class="mcard m-arc" data-v="arc"><span class="rays"></span><span class="mart">${JK.art}</span><b>추억의 오락실</b><small>짱깸뽀 · 가위바위보 메달게임</small></button>`:''}`;
- else c.innerHTML=`<div class="lvbar"><button class="lvback" data-v="menu">‹ 메뉴</button><b>${LV==='slot'?'슬롯게임':LV==='arc'?'추억의 오락실':'카드게임'}</b></div>`+(LV==='slot'?slotCards():LV==='arc'?(window.JK?JK.card:''):(window.HE?HE.mpcard:'')+(window.BJ?BJ.card:'')+(window.HE?HE.card:''));
+ else c.innerHTML=`<div class="lvbar"><button class="lvback" data-v="menu">‹ 메뉴</button><b>${LV==='slot'?'슬롯게임':LV==='arc'?'추억의 오락실':'카드게임'}</b></div>`+(LV==='slot'?slotCards():LV==='arc'?(window.JK?JK.card:''):(window.HE?HE.mpcard:'')+(window.BJ?BJ.card:'')+(window.NH?NH.card:'')+(window.HE?HE.card:''));
  try{$$('.cjpv').forEach(e=>e.textContent=fmt(JPSEED.GRAND*1e4+pool(e.dataset.g).GRAND))}catch(e){}}
 renderLobby();
 $('cards').onclick=e=>{const v=e.target.closest('[data-v]');if(v){sfx.click();LV=v.dataset.v;renderLobby();return}
- const c=e.target.closest('.gcard');if(c){sfx.click();if(c.dataset.ext==='bj'){window.BJ&&BJ.open();return}if(c.dataset.ext==='he'){window.HE&&HE.open();return}if(c.dataset.ext==='jk'){window.JK&&JK.open();return}if(c.dataset.ext==='mp'){window.HE&&HE.openMP();return}openGame(c.dataset.id)}};
+ const c=e.target.closest('.gcard');if(c){sfx.click();if(c.dataset.ext==='bj'){window.BJ&&BJ.open();return}if(c.dataset.ext==='he'){window.HE&&HE.open();return}if(c.dataset.ext==='nh'){window.NH&&NH.open();return}if(c.dataset.ext==='jk'){window.JK&&JK.open();return}if(c.dataset.ext==='mp'){window.HE&&HE.openMP();return}openGame(c.dataset.id)}};
 function showScreen(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('lob',id==='lobby');scrollTo(0,0)}
 document.body.classList.add('lob');
 
@@ -1498,7 +1498,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.6'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.7'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
