@@ -51,10 +51,20 @@ const VO={
  zap:()=>{tone(1800,.25,0,'sawtooth',.06,120);nz(.35,0,.14,3000,'highpass')},
  meow:()=>{tone(520,.18,0,'triangle',.12,880);tone(880,.3,.16,'triangle',.1,480)}
 };
+/* 게임별 음색 (릴 멈춤·당첨 소리) */
+const GP={love:[784,'sine',2],tiger:[440,'square',1.5],egypt:[523,'triangle',3],dragon:[587,'triangle',2],ocean:[659,'sine',2.5],buffalo:[392,'sawtooth',1.5],
+ lucky:[523,'square',2],piggy:[698,'triangle',2],panda:[587,'sine',3],vault:[523,'triangle',2],toad:[659,'triangle',2],olympus:[523,'sine',3.5]};
+let GPF=[600,'triangle',2];const LAD=[0,2,4,7,9,12,14,16];
 const sfx={
  click:()=>{fm(1800,.05,0,.05,2,200)},
  start:()=>{sweep(.25,0,.1,600,3500);thump(0,.25,90)},
- stop:i=>{thump(0,.55,160);nz(.035,0,.12,2500);fm(600+i*90,.08,0,.03,2,100)},
+ stop:i=>{thump(0,.5,150);nz(.03,0,.1,2600);const f=GPF[0]*2**(LAD[Math.min(i,7)]/12);tone(f,.16,0,GPF[1],.035,f*1.002);fm(f*2,.12,.01,.025,GPF[2],200)},
+ scatN:n=>{const f=GPF[0]*2;const ch=[[0],[0,4],[0,4,7],[0,4,7,12],[0,4,7,12,16]][Math.min(n,5)-1];ch.forEach((s,i)=>fm(f*2**((s+n*2)/12),.55+n*.08,i*.05,.07+n*.012,3.5,600));if(n>=2)crash(0,.04*n,.5+n*.2);if(n>=3)thump(0,.6,90)},
+ winS:()=>{const f=GPF[0]*2;[0,7].forEach((s,i)=>tone(f*2**(s/12),.18,i*.07,'sine',.05));if(st.sfx&&ac)clinkAt(ac.currentTime+.05,2600,.03)},
+ winM:()=>{const f=GPF[0]*2;[0,4,7,12].forEach((s,i)=>fm(f*2**(s/12),.3,i*.06,.08,3.5,500));tone(f*2,.4,.24,GPF[1],.03);thump(0,.35,130)},
+ combo:n=>{const f=GPF[0]*2;for(let i=0;i<Math.min(n,6);i++)tone(f*2**((LAD[i])/12),.14,i*.05,'triangle',.05);fm(f*2**(LAD[Math.min(n,7)]/12),.5,n*.05,.08,3.5,700)},
+ tension:()=>{sweep(1.6,0,.08,150,2500);for(let i=0;i<10;i++)thump(i*.15,.18+i*.03,60+i*4)},
+ roll:i=>{nz(.02,0,.035,1800+(i%3)*500,'bandpass')},
  scat:()=>{[1047,1319,1568,2093].forEach((f,i)=>fm(f,.5,i*.06,.09,3.5,600));crash(0,.05,.6)},
  coin:()=>{tone(1568,.12,0,'square',.05);tone(2093,.2,.06,'square',.04)},
  antic:()=>{sweep(1.2,0,.14,200,5000);for(let i=0;i<6;i++){thump(i*.22,.35,70);thump(i*.22+.09,.22,70)}},
@@ -209,5 +219,6 @@ function set(k,v){st[k]=v;if(!ac)return;if(k==='bgm')bgmG.gain.setTargetAtTime(v
 function duck(on){if(ac&&st.bgm)bgmG.gain.setTargetAtTime(on?.08:.24,ac.currentTime,.1)}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>init(),{passive:true}));
-return {init,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
+function setGame(id){GPF=GP[id]||[600,'triangle',2]}
+return {init,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,setGame,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
 })();
