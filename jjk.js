@@ -7,7 +7,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const short=n=>{n=Math.round(n);if(n>=1e8)return(+(n/1e8).toFixed(1))+'억';if(n>=1e4)return(+(n/1e4).toFixed(1))+'만';return n.toLocaleString()};
 const tone=(...a)=>{try{A().AUDIO.tone(...a)}catch(e){}};
 const sfx=(k,...x)=>{try{A().sfx(k,...x)}catch(e){}};
-const say=(t,w='ann')=>{try{A().speak(t,w)}catch(e){}};
+const say=(t,w='jk')=>{try{A().speak(t,w)}catch(e){}};
 const bal=()=>A().S.bal;
 function setBal(v){A().S.bal=v;A().save();A().renderBal&&A().renderBal()}
 
@@ -53,9 +53,9 @@ function css(){const s=document.createElement('style');s.textContent=`
 .jkhood{background:linear-gradient(#55555e,#3a3a42);border-radius:14px 14px 0 0;padding:10px 10px 0;box-shadow:0 10px 30px #000a;position:relative}
 .jkhood::before{content:'';position:absolute;left:-6px;right:-6px;top:-6px;height:16px;border-radius:8px;background:linear-gradient(#6a6a74,#45454e);box-shadow:0 3px 6px #0006}
 .jkhood,.jklow{background-image:radial-gradient(#ffffff10 1px,transparent 1.2px),linear-gradient(#55555e,#3a3a42);background-size:5px 5px,100% 100%}
-.jkpanel{position:relative;background:linear-gradient(160deg,#2a5af0,#1636c0 60%,#0f2a9a);border-radius:6px;padding:8px 8px 6px;border:3px solid #0a1a60;display:flex;gap:6px;align-items:flex-start;box-shadow:inset 0 0 0 2px #5a8aff55}
+.jkpanel{position:relative;background:linear-gradient(160deg,#2a5af0,#1636c0 60%,#0f2a9a);border-radius:6px;padding:8px 8px 8px;border:3px solid #0a1a60;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:inset 0 0 0 2px #5a8aff55}
 .jkpanel .sc{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9a9aa8 60%,#55555e);box-shadow:0 1px 2px #000a}
-.jkwheel{flex:0 0 74%;position:relative}
+.jkwheel{flex:none;width:96%;position:relative}
 .jkwheel svg{width:100%;display:block;overflow:visible}
 .jkttl{display:block;text-align:center;margin:-2px 0 4px;font:400 clamp(22px,8.4cqw,38px) 'Black Han Sans',sans-serif;color:#ff2a3a;-webkit-text-stroke:1.5px #fff;text-shadow:0 3px 0 #800010;letter-spacing:.02em;}.jkttl small{font:400 11px Jua,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:none;margin-left:6px;vertical-align:middle}
 .ws{transition:fill .05s}.ws.on{fill:#fff36a!important;filter:url(#jkglow)}.ws.fin{animation:jkfin .25s steps(1) infinite}@keyframes jkfin{50%{fill:#ff9a2a}}
@@ -63,21 +63,21 @@ function css(){const s=document.createElement('style');s.textContent=`
 .whi circle{transition:filter .1s}.whi.on circle{filter:brightness(1.4) drop-shadow(0 0 5px #fff)}
 .dt{fill:#2a5a34}.dt.on{fill:#ff2a2a;filter:url(#jkdot)}
 /* 동전기 */
-.jkside{flex:1;display:flex;flex-direction:column;gap:6px;align-items:stretch;padding-top:4%}
-.jkmech{position:relative;background:linear-gradient(90deg,#9a9aa4,#e8e8ee 30%,#c8c8d0 60%,#8a8a94);border-radius:6px;border:2px solid #55555e;padding:8% 6% 10%;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:inset 0 0 0 2px #fff6,0 3px 6px #0008}
+.jkside{width:100%;display:flex;gap:5px;align-items:stretch}
+.jkmech{position:relative;background:linear-gradient(90deg,#9a9aa4,#e8e8ee 30%,#c8c8d0 60%,#8a8a94);border-radius:6px;border:2px solid #55555e;padding:4px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 17%;cursor:pointer;box-shadow:inset 0 0 0 2px #fff6,0 3px 6px #0008}
 .jkmech:active{filter:brightness(.92)}
-.jkmech .cslot{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4f4f8,#a8a8b2);border:2px solid #6a6a74;position:relative}
+.jkmech .cslot{width:56%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4f4f8,#a8a8b2);border:2px solid #6a6a74;position:relative}
 .jkmech .cslot::after{content:'';position:absolute;left:44%;top:12%;width:12%;height:76%;background:#111;border-radius:3px;box-shadow:inset 0 0 3px #000}
 .jkmech .lbl{background:#bcbcc6;border:1px solid #6a6a74;border-radius:3px;font:900 9px Arial;color:#55555e;padding:1px 4px;letter-spacing:.1em}
 .jkmech .knob{width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#9a9aa4);border:2px solid #6a6a74}
 .jkmech .ret{width:14%;height:34px;background:#222;border-radius:3px;box-shadow:inset 0 0 4px #000}
-.jkmech b{font:400 12px 'Black Han Sans',sans-serif;color:#3a3a44;text-align:center;line-height:1.1}
+.jkmech b{font:400 10px 'Black Han Sans',sans-serif;color:#3a3a44;text-align:center;line-height:1.1}
 .jkmech .coin{position:absolute;left:50%;top:6%;width:30%;aspect-ratio:1;margin-left:-15%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0,#e0a020);border:2px solid #8a5a00;opacity:0}
 .jkmech .coin.in{animation:jkcoin .35s ease-in}@keyframes jkcoin{0%{opacity:1;transform:translateY(-30px) rotateY(0)}80%{opacity:1;transform:translateY(8px) rotateY(80deg)}100%{opacity:0;transform:translateY(10px) rotateY(90deg)}}
-.jkstk{align-self:center;width:62%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #1a3fd0;display:grid;place-items:center;text-align:center;color:#1a3fd0;font:900 clamp(11px,3.6cqw,16px) Arial;line-height:1;box-shadow:0 2px 4px #0006;cursor:pointer}
-.jkstk small{display:block;font:400 9px Jua,sans-serif;color:#1a3fd0;margin-top:2px}
-.jkx5{border:0;border-radius:8px;background:linear-gradient(#ffe36a,#e0a010);color:#5a2a00;font:400 13px 'Black Han Sans',sans-serif;padding:6px 0;box-shadow:0 3px 0 #8a5a00}
-.jkled{background:#000;border:2px solid #0a1a60;border-radius:6px;padding:2px 6px;text-align:right;position:relative}
+.jkstk{align-self:center;flex:0 0 15%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #1a3fd0;display:grid;place-items:center;text-align:center;color:#1a3fd0;font:900 clamp(9px,2.8cqw,13px) Arial;line-height:1;box-shadow:0 2px 4px #0006;cursor:pointer}
+.jkstk small{display:block;font:400 8px Jua,sans-serif;color:#1a3fd0;margin-top:2px}
+.jkx5{flex:0 0 12%;font-size:12px!important;line-height:1.1;border:0;border-radius:8px;background:linear-gradient(#ffe36a,#e0a010);color:#5a2a00;font:400 13px 'Black Han Sans',sans-serif;padding:6px 0;box-shadow:0 3px 0 #8a5a00}
+.jkled{flex:1;background:#000;border:2px solid #0a1a60;border-radius:6px;padding:2px 6px;text-align:right;position:relative}
 .jkled small{position:absolute;left:5px;top:2px;font:400 9px Jua,sans-serif;color:#ff8a8a}
 .jkled b{display:block;font:900 clamp(18px,6cqw,26px) 'Courier New',monospace;color:#ff2a2a;text-shadow:0 0 8px #f00;margin-top:6px}
 .jkled em{display:block;font-style:normal;font:400 9px Jua,sans-serif;color:#ffb0b0}
@@ -114,7 +114,7 @@ const sector=(r1,r2,a1,a2)=>{const [x1,y1]=pt(r2,a1),[x2,y2]=pt(r2,a2),[x3,y3]=p
  return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r2} ${r2} 0 ${l} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A${r1} ${r1} 0 ${l} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}Z`};
 const arcP=(r,a1,a2,rev)=>{const [x1,y1]=pt(r,rev?a2:a1),[x2,y2]=pt(r,rev?a1:a2);return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r} ${r} 0 0 ${rev?0:1} ${x2.toFixed(2)} ${y2.toFixed(2)}`};
 const DOTG=[];/* 점 좌표 */
-const LG=23,LS=4.6,IDX={};for(let j=0;j<LG;j++)for(let i=0;i<LG;i++){const x=(i-11)*LS,y=(j-11)*LS;if(x*x+y*y<=51.5*51.5){IDX[i+','+j]=DOTG.length;DOTG.push([x,y])}}
+const LG=23,LS=5.25,IDX={};for(let j=0;j<LG;j++)for(let i=0;i<LG;i++){const x=(i-11)*LS,y=(j-11)*LS;if(x*x+y*y<=59*59){IDX[i+','+j]=DOTG.length;DOTG.push([x,y])}}
 function wheelSVG(){
  const RES=[['w',292,346,'이겼다','#e8203a','#fff'],['w',14,68,'이겼다','#e8203a','#fff'],['d',112,166,'비겼다','#ffe23a','#e8203a'],['l',194,248,'졌다','#ffe23a','#e8203a']];
  const HI=[['s',0,'#e8203a'],['p',90,'#2a6ae0'],['r',270,'#ffd23a']];
@@ -122,24 +122,24 @@ function wheelSVG(){
  <filter id="jkdot" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
  <circle cx="100" cy="100" r="100" fill="#8ee07a" stroke="#0a1a60" stroke-width="2"/>`;
  /* 번개 무늬 */
- for(let k=0;k<12;k++){const a=k*30+15;const [x1,y1]=pt(98,a-3),[x2,y2]=pt(91,a+3),[x3,y3]=pt(87,a-2),[x4,y4]=pt(80,a+3);s+=`<path d="M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}L${x4} ${y4}" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/>`}
- RES.forEach(([k,a1,a2,t,bg,fg],n)=>{const bot=a1>90&&a2<270;s+=`<g class="wl" data-r="${k}"><path d="${sector(78,99,a1,a2)}" fill="${bg}" stroke="#fff" stroke-width="1.5"/><path id="jka${n}" d="${arcP(bot?96.5:83,a1,a2,bot)}" fill="none"/>
-  <text font-family="'Black Han Sans',sans-serif" font-size="16" fill="${fg}" stroke="${k==='w'?'#800010':'#a00010'}" stroke-width="${k==='w'?.6:.9}" letter-spacing="1"><textPath href="#jka${n}" startOffset="50%" text-anchor="middle">${t}</textPath></text></g>`});
- HI.forEach(([k,a,c])=>{const [x,y]=pt(89,a);s+=`<g class="whi" data-h="${k}"><circle cx="${x}" cy="${y}" r="11.5" fill="${c}" stroke="#fff" stroke-width="2.5"/><image href="${URL_(HAND[k])}" x="${x-9}" y="${y-9}" width="18" height="18"/></g>`});
+ for(let k=0;k<12;k++){const a=k*30+15;const [x1,y1]=pt(98.5,a-2),[x2,y2]=pt(93,a+2),[x3,y3]=pt(89.5,a-1.5),[x4,y4]=pt(84.5,a+2);s+=`<path d="M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}L${x4} ${y4}" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/>`}
+ RES.forEach(([k,a1,a2,t,bg,fg],n)=>{const bot=a1>90&&a2<270;s+=`<g class="wl" data-r="${k}"><path d="${sector(84,99,a1,a2)}" fill="${bg}" stroke="#fff" stroke-width="1.5"/><path id="jka${n}" d="${arcP(bot?98.6:86.5,a1,a2,bot)}" fill="none"/>
+  <text font-family="'Black Han Sans',sans-serif" font-size="14" fill="${fg}" stroke="${k==='w'?'#800010':'#a00010'}" stroke-width="${k==='w'?.25:.6}" letter-spacing="1"><textPath href="#jka${n}" startOffset="50%" text-anchor="middle">${t}</textPath></text></g>`});
+ HI.forEach(([k,a,c])=>{const [x,y]=pt(91.5,a);s+=`<g class="whi" data-h="${k}"><circle cx="${x}" cy="${y}" r="8.5" fill="${c}" stroke="#fff" stroke-width="2.5"/><image href="${URL_(HAND[k])}" x="${x-7}" y="${y-7}" width="14" height="14"/></g>`});
  /* 숫자 링 */
- s+=`<circle cx="100" cy="100" r="77.5" fill="#fff" stroke="#0a1a60" stroke-width="1.5"/>`;
+ s+=`<circle cx="100" cy="100" r="83" fill="#fff" stroke="#0a1a60" stroke-width="1.5"/>`;
  for(let i=0;i<N;i++){const a1=i*360/N-360/N/2,a2=a1+360/N,v=RING[i];
-  s+=`<path class="ws" data-i="${i}" d="${sector(57.5,77,a1+.6,a2-.6)}" fill="${i%2?'#f6f6ee':'#2fb04a'}"/>
-  <text transform="rotate(${i*360/N} 100 100)" x="100" y="${100-62}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="${v>=20?12:14}" fill="#e8203a" stroke="#fff" stroke-width=".8" pointer-events="none">${v}</text>`}
+  s+=`<path class="ws" data-i="${i}" d="${sector(65.5,82.5,a1+.6,a2-.6)}" fill="${i%2?'#f6f6ee':'#2fb04a'}"/>
+  <text transform="rotate(${i*360/N} 100 100)" x="100" y="${100-69.5}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="${v>=20?10:12}" fill="#e8203a" stroke="#fff" stroke-width=".8" pointer-events="none">${v}</text>`}
  /* 가운데 LED */
- s+=`<circle cx="100" cy="100" r="57" fill="#c8ccd8" stroke="#0a1a60" stroke-width="1.5"/><circle cx="100" cy="100" r="54.5" fill="#0c3218"/>`;
- s+=DOTG.map(([x,y],n)=>`<circle class="dt" data-n="${n}" cx="${100+x}" cy="${100+y}" r="1.85"/>`).join('');
+ s+=`<circle cx="100" cy="100" r="65" fill="#c8ccd8" stroke="#0a1a60" stroke-width="1.5"/><circle cx="100" cy="100" r="62.5" fill="#0c3218"/>`;
+ s+=DOTG.map(([x,y],n)=>`<circle class="dt" data-n="${n}" cx="${100+x}" cy="${100+y}" r="2.15"/>`).join('');
  s+=`<ellipse cx="80" cy="70" rx="24" ry="8" fill="#fff" opacity=".07" transform="rotate(-30 86 76)"/></svg>`;return s}
 /* 손 모양을 점 그림으로 변환 */
 const DOTS={};
 function rasterHands(){for(const k of ['s','r','p']){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.drawImage(im,0,0,200,200);const d=g.getImageData(0,0,200,200).data;
   const dark=(x,y)=>{if(x<0||y<0||x>199||y>199)return false;const o=(y*200+x)*4;return d[o+3]>120&&d[o]+d[o+1]+d[o+2]<330};
-  const set=new Set();DOTG.forEach(([x,y],n)=>{if(Math.abs(x)>42||Math.abs(y)>42)return;const px=Math.round((x+42)/84*200),py=Math.round((y+42)/84*200);let hit=false;for(let dy=-2;dy<=2&&!hit;dy+=2)for(let dx=-2;dx<=2;dx+=2)if(dark(px+dx,py+dy)){hit=true;break}if(hit)set.add(n)});DOTS[k]=set}catch(e){}};
+  const set=new Set();DOTG.forEach(([x,y],n)=>{if(Math.abs(x)>48||Math.abs(y)>48)return;const px=Math.round((x+48)/96*200),py=Math.round((y+48)/96*200);let hit=false;for(let dy=-2;dy<=2&&!hit;dy+=2)for(let dx=-2;dx<=2;dx+=2)if(dark(px+dx,py+dy)){hit=true;break}if(hit)set.add(n)});DOTS[k]=set}catch(e){}};
   im.src=URL_(HAND[k].replace(/stroke-width="3.5"/g,'stroke-width="5"'))}}
 
 function build(){css();rasterHands();const el=document.createElement('div');el.id='jk';
@@ -149,9 +149,9 @@ function build(){css();rasterHands();const el=document.createElement('div');el.i
  <div class="jkhood"><div class="jkpanel">${scr}
   <div class="jkwheel"><div class="jkttl">짱깸뽀<small>메달 게임</small></div>${wheelSVG()}</div>
   <div class="jkside">
-   <div class="jkmech" id="jkins"><span class="coin" id="jkcoin"></span><div class="cslot"></div><span class="lbl">COIN</span><div class="knob"></div><div class="ret"></div><b>눌러서<br>동전 넣기</b></div>
+   <div class="jkmech" id="jkins"><span class="coin" id="jkcoin"></span><div class="cslot"></div><b>동전<br>넣기</b></div>
    <div class="jkstk" id="jkstk"><div><span id="jkunv">1,000</span><small>원 전용</small></div></div>
-   <button class="jkx5" id="jkins5">동전 ×5</button>
+   <button class="jkx5" id="jkins5">동전<br>×5</button>
    <div class="jkled"><small>CREDIT</small><b id="jkcr">00</b><em id="jkcrv">0 G</em></div>
    <div class="jkled"><small>WIN</small><b id="jkwn">00</b><em id="jkwnv">0 G</em></div>
   </div></div>
@@ -195,7 +195,7 @@ function insert(n){if(busy)return;const need=unit*n;if(bal()<need){toast('코인
 async function play(k){if(busy)return;
  if(phase!=='dbl'&&phase!=='draw'){if(cred<=0){toast('동전을 먼저 넣어주세요');return}cred--;phase='play'}
  busy=true;blinkBtns(false);paint();opt();const btn=ui.querySelector(`.jkbt[data-h="${k}"]`);btn.classList.add('pr');setTimeout(()=>btn.classList.remove('pr'),180);
- face('think');pick(k);msg('짱 ~ 깸 ~ 뽀 !',true);say('짱, 깸, 뽀!');
+ face('think');pick(k);msg('짱 ~ 깸 ~ 뽀 !',true);say('짱깸뽀!');[[784,0],[880,.13],[1175,.26]].forEach(([f,d])=>{tone(f,.09,d,'square',.07);tone(f/2,.09,d,'square',.05)});
  const res=outcome(phase==='dbl');const mh=res==='w'?BEATS[k]:res==='l'?Object.keys(BEATS).find(x=>BEATS[x]===k):k;
  const ks=['s','r','p'];let i=0;const t0=Date.now();
  while(Date.now()-t0<1300){hands(ks[i%3]);tone(523*[1,1.26,1.5][i%3],.05,0,'square',.045);i++;await sleep(70+Math.min(60,(Date.now()-t0)/20))}
@@ -223,7 +223,7 @@ const FONT={'0':['.##.','#..#','#..#','#..#','#..#','#..#','.##.'],'1':['..#.','
  '3':['###.','...#','...#','.##.','...#','...#','###.'],'5':['####','#...','#...','###.','...#','#..#','.##.'],'9':['.##.','#..#','#..#','.###','...#','...#','.##.']};
 function ledNum(v){const t=String(v),sc=t.length>2?1:2,w=t.length*4*sc+(t.length-1)*sc,h=7*sc,ox=Math.round(11-w/2+.01),oy=Math.round(11-h/2);const set=new Set();
  [...t].forEach((ch,c)=>{const g=FONT[ch]||FONT['0'];g.forEach((row,y)=>[...row].forEach((b,x)=>{if(b!=='#')return;for(let a=0;a<sc;a++)for(let d=0;d<sc;d++){const n=IDX[(ox+c*(4*sc+sc)+x*sc+a)+','+(oy+y*sc+d)];if(n!=null)set.add(n)}}))});return set}
-function ledStar(k){const set=new Set();DOTG.forEach(([x,y],n)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);const rr=30+16*Math.cos(5*(a+k));if(Math.abs(r-rr)<3.2||(k%2&&r<4))set.add(n)});return set}
+function ledStar(k){const set=new Set();DOTG.forEach(([x,y],n)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);const rr=35+19*Math.cos(5*(a+k));if(Math.abs(r-rr)<3.8||(k%2&&r<4))set.add(n)});return set}
 function ledSet(set){if(!DT)DT=[...ui.querySelectorAll('.dt')];DT.forEach((d,n)=>{const on=set===true||!!(set&&set.has(n));if(d._on!==on){d._on=on;d.classList.toggle('on',on)}})}
 const TIER=v=>v>=20?{t:'JACKPOT',c:['#ff3a8a','#ffd34d','#7affd4','#ff6ad8'],ms:4600,n:90,say:'잭팟! 대박이다!'}:v>=7?{t:'SUPER WIN',c:['#ff6a2a','#ffe36a','#ff3a5a'],ms:3600,n:60,say:'슈퍼 윈! 칠 배!'}:v>=4?{t:'BIG WIN',c:['#ffb02a','#fff36a','#ff8a2a'],ms:2800,n:40,say:'빅 윈!'}:{t:'WIN!',c:['#ffd34d','#fff6c0'],ms:1900,n:18,say:''};
 function fxCss(){if(fxCss.d)return;fxCss.d=1;const s=document.createElement('style');s.textContent=`
