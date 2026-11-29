@@ -1306,7 +1306,7 @@ function admin(){
   if(t==='set'){const v=parseInt(($('adC').value||'').replace(/[^0-9]/g,''));if(v>=0){S.bal=v}}
   if(t==='p1')S.bal+=1e6;if(t==='p10')S.bal+=1e7;if(t==='zero')S.bal=0;
   if(t==='cool'){S.chargeAt=0;S.wheelAt=0;renderCharge();renderLW()}
-  if(t==='owner'){S.owner=!S.owner;save();renderMood();toast(S.owner?'주인장 폰으로 설정! 이제 소현이 기분을 보여줘요':'일반 폰으로 돌아왔어요',1800)}
+  if(t==='owner'){S.owner=!S.owner;if(S.owner){const mine=S.mood;if(mine&&mine.sync&&window.NET&&NET.ok())NET.req('GET','mood/'+mine.day).then(r=>{if(r&&r.k===mine.k&&(r.t||'')===(mine.t||'')&&(r.time||'')===(mine.time||''))NET.req('DELETE','mood/'+mine.day).catch(()=>{})}).catch(()=>{});S.mood=null;S.moods=[]}save();renderMood();toast(S.owner?'주인장 폰으로 설정! 이제 소현이 기분을 보여줘요':'일반 폰으로 돌아왔어요',1800)}
   if(t==='lvl'){S.lvl++;renderLvl()}
   if(t==='pin'){const v=($('adC').value||'').trim();if(/^\d{4,8}$/.test(v)){S.pin=v;toast('PIN 변경: '+v,1400)}else toast('금액 칸에 숫자 4~8자리 입력 후 누르세요',1800);save();return}
   if(t==='reset'){if(!resetArm){resetArm=1;a.textContent='한 번 더 누르면 초기화';return}const pin=S.pin;S=fresh();S.pin=pin;save();location.reload();return}
@@ -1446,7 +1446,10 @@ async function moodAsk(manual){
    pop.classList.remove('on');renderMood();heartRain(30);sfx.lvl();speak(pick.r,'dealer');toast('오늘의 기분 저장 완료!',1600);res()}});
 }
 /* 기분 기록을 Firebase로 올리기 (못 올린 것까지 다시) */
-async function moodSync(){try{if(S.owner||!window.NET||!NET.ok()||NET.mock)return;let ch=false;for(const m of (S.moods||[])){if(m.sync)continue;try{await NET.req('PUT','mood/'+m.day,{day:m.day,k:m.k,t:m.t||'',time:m.time||'',at:Date.now()});m.sync=1;if(S.mood&&S.mood.day===m.day)S.mood.sync=1;ch=true}catch(e){break}}if(ch)save()}catch(e){}}
+async function moodSync(){try{if(S.owner||!window.NET||!NET.ok()||NET.mock)return;let ch=false;
+ /* 오늘 기록이 다른 폰 기록으로 덮였으면 다시 올리기 */
+ const td=(S.moods||[]).find(m=>m.day===dayKey()&&m.sync);if(td){try{const r=await NET.req('GET','mood/'+td.day);if(!r||r.k!==td.k||(r.t||'')!==(td.t||'')||(r.time||'')!==(td.time||''))td.sync=0}catch(e){}}
+for(const m of (S.moods||[])){if(m.sync)continue;try{await NET.req('PUT','mood/'+m.day,{day:m.day,k:m.k,t:m.t||'',time:m.time||'',at:Date.now()});m.sync=1;if(S.mood&&S.mood.day===m.day)S.mood.sync=1;ch=true}catch(e){break}}if(ch)save()}catch(e){}}
 /* 주인장 폰: 소현이 기분을 Firebase에서 불러와 보여주기 */
 async function moodFetch(){if(!S.owner||!window.NET||!NET.ok())return;try{const m=await NET.req('GET','mood/'+dayKey());const el=$('mood');if(!el)return;const her=(window.LOVE||{}).her||'소현';
  if(m&&m.k){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>${her} 오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>`}
@@ -1454,7 +1457,7 @@ async function moodFetch(){if(!S.owner||!window.NET||!NET.ok())return;try{const 
 async function moodHistOwner(){try{const d=await NET.req('GET','mood')||{};const L=Object.keys(d).sort().reverse().slice(0,60).map(k=>d[k]);S.moods=L.reverse().map(m=>({...m,sync:1}))}catch(e){}moodHist()}
 function moodHist(){const L=(S.moods||[]).slice().reverse();
  popup(`<h3>지난 기분 기록</h3><div class="mhist">${L.map(m=>{const M=MOODS.find(x=>x.k===m.k)||MOODS[0];return `<div><img src="${U(moodSVG(M))}" alt=""><span><b>${m.day} · ${M.n}</b><small>${m.t?escH(m.t):''}</small></span></div>`}).join('')||'<p>아직 기록이 없어요</p>'}</div><button class="go">닫기</button>`)}
-renderMood();setTimeout(moodSync,3000);setInterval(()=>{if(S.owner&&document.body.classList.contains('lob'))moodFetch()},120000);
+renderMood();setTimeout(moodSync,20000);setInterval(()=>{if(S.owner&&document.body.classList.contains('lob'))moodFetch()},120000);
 
 (async()=>{const L=window.LOVE||{};heartRain(46);
  await popup(`<div class="hb">💝</div><h3>${(L.welcome||'웰컴 자기야 오늘도 사랑해🥰')}</h3><div class="sig">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'wel'});
