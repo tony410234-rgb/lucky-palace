@@ -845,13 +845,14 @@ body.bjon .screen{visibility:hidden}
 .mcard{position:relative;overflow:hidden;border-radius:22px;min-height:230px;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 10px;color:#fff;font-family:Jua,sans-serif;box-shadow:0 6px 0 #0008,0 10px 24px #000a;transition:transform .12s}
 .mcard:active{transform:scale(.97)}
 .mcard .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#fff1 0 10deg,transparent 10deg 20deg);animation:spinr 18s linear infinite}
+.m-arc{grid-column:1/-1;min-height:150px;align-items:flex-start;padding-left:44%!important;justify-content:center}.mcard.m-arc .mart{width:28%;left:8%;top:8%;transform:none;animation:bob2 2.4s ease-in-out infinite}@keyframes bob2{50%{translate:0 -5px}}.m-arc b,.m-arc small{text-align:left}.m-arc{background:radial-gradient(circle at 50% 30%,#ffb36a,#e0203a 55%,#4a0010)}body.lob #lobby .m-arc{background:radial-gradient(circle at 50% 30%,#fff0d8,#ffb0b8 55%,#f07a9a)}
 .m-slot{background:radial-gradient(circle at 50% 30%,#ff8a9a,#b0102a 55%,#3a0010)}.m-card{background:radial-gradient(circle at 50% 30%,#4ad09a,#0a6a4a 55%,#022a1a)}
 .mcard .mart{position:absolute;top:6%;left:50%;width:62%;transform:translateX(-50%);filter:drop-shadow(0 8px 6px #0009);animation:bob 2.4s ease-in-out infinite}.mcard .mart svg{width:100%;display:block}
 .mcard b{position:relative;font-size:clamp(22px,6vw,32px);text-shadow:0 3px 0 #0008,0 0 12px #000a}.mcard small{position:relative;color:#ffe9a0;font-size:13px;text-shadow:0 2px 0 #000}
 .mnew{position:absolute;top:10px;right:10px;font:12px Bungee,sans-serif;padding:3px 8px;border-radius:8px;background:#ff2a44;box-shadow:0 2px 0 #7a0012}
 .lvbar{grid-column:1/-1;display:flex;align-items:center;gap:10px}.lvbar b{font-size:20px;color:var(--gold);text-shadow:0 2px 0 #000}
 .lvback{background:#0007;border:2px solid var(--gold);color:#fff;font:900 15px Jua,sans-serif;padding:6px 14px;border-radius:14px}
-@media (orientation:landscape){.mcard{min-height:min(260px,60vh);flex:1 1 0}.mcard .mart{width:42%}#lobby .lvbar{flex:0 0 auto;scroll-snap-align:start;flex-direction:column;justify-content:center;gap:8px}#lobby .lvbar b{writing-mode:vertical-rl;font-size:18px}#lobby .lvback{padding:10px 8px;writing-mode:vertical-rl}}
+@media (orientation:landscape){.mcard{min-height:min(260px,60vh);flex:1 1 0}.mcard .mart{width:42%}.mcard.m-arc{padding-left:10px!important;align-items:center}.mcard.m-arc .mart{width:42%;left:29%}#lobby .lvbar{flex:0 0 auto;scroll-snap-align:start;flex-direction:column;justify-content:center;gap:8px}#lobby .lvbar b{writing-mode:vertical-rl;font-size:18px}#lobby .lvback{padding:10px 8px;writing-mode:vertical-rl}}
 .bjhero,.hehero{width:70%}.bjhero span svg,.hehero span svg{width:100%;height:auto;display:block}
 #bjty{top:-.5%;width:9cqw;height:9.9cqw}#bjty .tysay{left:100%;top:8%}#bjty .tyname{left:-6%;bottom:30%;transform:translateX(-100%)}
 .bjdealer .bjhand{height:8.6cqw}.bjdealer .bjc{width:6.1cqw;height:8.5cqw}
@@ -999,6 +1000,6 @@ body.lob #pop .card{background:linear-gradient(#ff8fc2,#c070dc);border-color:#ff
 <script src="audio.js"></script>
 <script src="decor.js"></script><script src="toad.js"></script><script src="vault.js"></script><script src="panda.js"></script>
 <script src="love.js"></script>
-<script src="blackjack.js"></script><script src="stats.js"></script><script src="net.js"></script><script src="holdem.js"></script><script src="app.js"></script>
+<script src="blackjack.js"></script><script src="stats.js"></script><script src="net.js"></script><script src="holdem.js"></script><script src="jjk.js"></script><script src="app.js"></script>
 </body>
 </html>

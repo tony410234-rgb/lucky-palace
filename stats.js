@@ -12,7 +12,7 @@ function st(){const s=S();if(!s)return null;if(!s.st)s.st={};const t=s.st;
 const gs=id=>{const t=st();return t.g[id]||(t.g[id]={n:0,bet:0,win:0,big:0})};
 const dy=()=>{const t=st();const k=today();return t.day[k]||(t.day[k]={bet:0,win:0})};
 const save=()=>{try{A().save()}catch(e){}};
-const NAME=id=>({bj:'블랙잭',he:'텍사스 홀덤',tour:'홀덤 토너먼트'})[id]||((typeof GAMES!=='undefined'&&GAMES.list.find(g=>g.id===id))||{}).name||id;
+const NAME=id=>({bj:'블랙잭',he:'텍사스 홀덤',tour:'홀덤 토너먼트',jk:'짱깸뽀'})[id]||((typeof GAMES!=='undefined'&&GAMES.list.find(g=>g.id===id))||{}).name||id;
 
 /* ---------- 기록 ---------- */
 const STATS={

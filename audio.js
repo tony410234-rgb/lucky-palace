@@ -6,7 +6,7 @@ function init(){
  try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
  comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
  const m=ac.createGain();m.gain.value=.9;comp.connect(m).connect(ac.destination);
- bgmG=ac.createGain();bgmG.gain.value=st.bgm?.24:0;bgmG.connect(comp);
+ bgmG=ac.createGain();bgmG.gain.value=st.bgm?.36:0;bgmG.connect(comp);
  sfxG=ac.createGain();sfxG.gain.value=st.sfx?1:0;sfxG.connect(comp);
  try{const rv=ac.createConvolver(),len=ac.sampleRate*1.4,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}rv.buffer=ir;const send=ac.createGain();send.gain.value=.22;sfxG.connect(send);send.connect(rv);rv.connect(comp)}catch(e){}
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -103,49 +103,52 @@ const sfx={
 /* ---------- BGM ---------- */
 const MAJ=[0,2,4,5,7,9,11];
 const TH={
- love:{bpm:104,root:53,scale:[0,2,4,5,7,9,11],swing:.08,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],
+ jk:{bpm:168,root:48,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],swing:0,arp:true,
+  lead:{wave:'square',rh:'x.xxx.x.x.xxx.x.',v:.045,cut:5000,oct:12},bass:{wave:'square',pat:'x.x.x.x.x.x.x.x.',mode:'walk',v:.12},pad:{wave:'square',v:.01,cut:1500},
+  dr:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.012}},
+ love:{bpm:118,root:53,scale:[0,2,4,5,7,9,11],swing:.08,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],
   lead:{wave:'triangle',rh:'x..x..x.x.x..x..',v:.05,cut:3200,oct:12},bass:{wave:'sine',pat:'x...x.x.x...x.x.',mode:'walk',v:.2},pad:{wave:'sine',v:.035,cut:1800},arp:true,
   dr:{k:'x.......x.......',s:'....x.......x...',h:'..x...x...x...x.',hv:.01}},
- bj:{bpm:92,root:50,scale:[0,2,3,5,7,9,10],swing:.2,chords:[[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,12,16,19]],
+ bj:{bpm:104,root:50,scale:[0,2,3,5,7,9,10],swing:.2,chords:[[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,12,16,19]],
   lead:{wave:'triangle',rh:'x..x.x....x.x...',v:.045,cut:2400,oct:12},bass:{wave:'sine',pat:'x.x.x.x.x.x.x.x.',mode:'walk',v:.24},pad:{wave:'triangle',v:.03,cut:1400},
   dr:{k:'x.......x.......',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',hv:.012}},
- vault:{bpm:132,root:52,scale:[0,2,4,5,7,9,11],swing:.12,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],
+ vault:{bpm:149,root:52,scale:[0,2,4,5,7,9,11],swing:.12,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],
   lead:{wave:'square',rh:'x.x.x..xx.x.x.x.',v:.05,cut:3800,oct:12},bass:{wave:'sawtooth',pat:'x..xx.x.x..xx.x.',mode:'walk',v:.17,cut:700},pad:{wave:'triangle',v:.022,cut:2000},arp:true,
   dr:{k:'x...x...x...x...',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',hv:.02,wb:'......x.......x.'}},
- lobby:{bpm:96,root:50,scale:MAJ,chords:[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,5]],swing:.2,
+ lobby:{bpm:108,root:50,scale:MAJ,chords:[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,5]],swing:.2,
   lead:{wave:'triangle',rh:'x..x..x.x...x.x.',v:.08,oct:12},bass:{wave:'triangle',pat:'x...x...x...x...',mode:'walk',v:.2},pad:{wave:'sine',v:.04},
   dr:{k:'x.......x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.02}},
- toad:{bpm:128,root:53,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]],
+ toad:{bpm:145,root:53,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]],
   lead:{wave:'triangle',rh:'x.xx.x.xx.x.x.x.',v:.085,cut:3200,oct:12},bass:{wave:'sine',pat:'x..x..x.x..x..x.',mode:'root',v:.3},pad:{wave:'triangle',v:.018,cut:1400},
   dr:{k:'x...x...x...x...',t:'.......x.....x..',s:'....x.......x...',wb:'..x...x...x..x.x',h:'x.x.x.x.x.x.x.x.',hv:.016}},
- olympus:{bpm:96,root:50,scale:[0,2,4,7,9,11],chords:[[0,4,7,11],[5,9,12,16],[-3,0,4,7],[7,11,14,17]],arp:true,
+ olympus:{bpm:108,root:50,scale:[0,2,4,7,9,11],chords:[[0,4,7,11],[5,9,12,16],[-3,0,4,7],[7,11,14,17]],arp:true,
   lead:{wave:'triangle',rh:'x..x..x.x..x.x..',v:.07,oct:24},bass:{wave:'sine',pat:'x.......x...x...',mode:'root',v:.24},pad:{wave:'sawtooth',v:.016,cut:1200},
   dr:{k:'x.......x.......',s:'....x.......x...',h:'..x...x...x...x.',hv:.018}},
- egypt:{bpm:104,root:50,scale:[0,1,4,5,7,8,10],chords:[[0,4,7],[1,5,8],[0,4,7],[-2,1,5]],
+ egypt:{bpm:118,root:50,scale:[0,1,4,5,7,8,10],chords:[[0,4,7],[1,5,8],[0,4,7],[-2,1,5]],
   lead:{wave:'sawtooth',rh:'x.xx..x.x.xx.x..',v:.05,cut:2400,oct:12},bass:{wave:'triangle',pat:'x..x..x.x..x..x.',mode:'root',v:.22},pad:{wave:'sawtooth',v:.018,cut:800},
   dr:{k:'x..x....x..x....',s:'....x.......x..x',t:'......x.......x.',h:'..x...x...x...x.',hv:.03}},
- buffalo:{bpm:120,root:52,scale:[0,3,5,7,10],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,5]],
+ buffalo:{bpm:136,root:52,scale:[0,3,5,7,10],chords:[[0,3,7],[-2,2,5],[-4,0,3],[-2,2,5]],
   lead:{wave:'square',rh:'x...x.x.x...xx..',v:.045,cut:2600,oct:12},bass:{wave:'sawtooth',pat:'x.x.x.x.x.x.x.x.',mode:'root',v:.13,cut:500},
   dr:{k:'x...x...x...x...',t:'..x..x.x..x..xx.',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',hv:.018}},
- lucky:{bpm:148,root:48,scale:MAJ,chords:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],swing:.22,
+ lucky:{bpm:167,root:48,scale:MAJ,chords:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],swing:.22,
   lead:{wave:'square',rh:'x.xxx.x.x.x.xxx.',v:.045,cut:4200,oct:12},bass:{wave:'triangle',pat:'x.x.x.x.x.x.x.x.',mode:'walk',v:.2},
   dr:{k:'x.......x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.028}},
- panda:{bpm:146,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
+ panda:{bpm:165,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
   lead:{wave:'triangle',rh:'x.xx.x.xx.x.xx.x',v:.08,cut:3600,oct:12},bass:{wave:'sine',pat:'x..x..x.x..x..x.',mode:'root',v:.3},pad:{wave:'triangle',v:.02,cut:1500},
   dr:{k:'x...x...x...x...',t:'.......x.....x.x',s:'....x.......x...',wb:'..x...x...x...x.',h:'x.x.x.x.x.x.x.x.',hv:.018}},
- pandaR:{bpm:160,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[0,4,7],[5,9,12],[7,11,14]],arp:true,
+ pandaR:{bpm:181,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[0,4,7],[5,9,12],[7,11,14]],arp:true,
   lead:{wave:'square',rh:'xxx.xx.xxx.xx.x.',v:.05,cut:3000,oct:12},bass:{wave:'sawtooth',pat:'x.x.x.x.x.x.x.x.',mode:'root',v:.18,cut:600},pad:{wave:'sawtooth',v:.02,cut:1800},
   dr:{k:'x..xx...x..xx...',t:'...x.......x..xx',s:'....x.......x...',wb:'x.x.x.x.x.x.x.x.',h:'xxxxxxxxxxxxxxxx',hv:.016}},
- dragon:{bpm:100,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[-3,0,4],[2,7,9],[-5,0,4]],
+ dragon:{bpm:113,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[-3,0,4],[2,7,9],[-5,0,4]],
   lead:{wave:'triangle',rh:'x..xx.x.x..x.xx.',v:.09,oct:24},bass:{wave:'triangle',pat:'x.......x...x...',mode:'root',v:.24},pad:{wave:'sawtooth',v:.015,cut:700},
   dr:{k:'x.......x.x.....',t:'....x..x....x.xx',s:'',h:'..x...x...x...x.',hv:.02,wb:'x...x...x...x.x.'}},
- tiger:{bpm:116,root:45,scale:[0,2,3,5,7,8,10],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-2,2]],
+ tiger:{bpm:131,root:45,scale:[0,2,3,5,7,8,10],chords:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-2,2]],
   lead:{wave:'sawtooth',rh:'x..x..x...x.x...',v:.045,cut:1800,oct:12},bass:{wave:'sawtooth',pat:'x..x..x.x..x..x.',mode:'root',v:.14,cut:450},pad:{wave:'triangle',v:.025},
   dr:{k:'x..x..x...x..x..',t:'..x...x..x...xx.',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.015}},
- ocean:{bpm:92,root:52,scale:[0,2,4,7,9,11],chords:[[0,4,7,11],[-3,0,4,7],[5,9,12,16],[7,11,14,17]],arp:true,
+ ocean:{bpm:104,root:52,scale:[0,2,4,7,9,11],chords:[[0,4,7,11],[-3,0,4,7],[5,9,12,16],[7,11,14,17]],arp:true,
   lead:{wave:'sine',rh:'x...x.x...x...x.',v:.1,oct:24},bass:{wave:'sine',pat:'x.......x.....x.',mode:'root',v:.26},pad:{wave:'sine',v:.05},
   dr:{k:'x.........x.....',s:'',h:'....x.......x...',hv:.015}},
- piggy:{bpm:130,root:53,scale:MAJ,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],
+ piggy:{bpm:147,root:53,scale:MAJ,chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],
   lead:{wave:'square',rh:'x.x.xxx.x.x.x...',v:.045,cut:3600,oct:12},bass:{wave:'triangle',pat:'x...x...x...x...',mode:'oompah',v:.22},
   dr:{k:'x...x...x...x...',h:'',hv:0,wb:'..x...x...x...x.'}}
 };
@@ -215,8 +218,8 @@ let LOBBY='lobby';function setLobby(n){LOBBY=TH[n]?n:'lobby'}
 function play(name,force){if(name==='lobby')name=LOBBY;if(!TH[name])name='lobby';if(cur===name&&timer&&!force)return;stop();cur=name;song=build(TH[name],name);intense=false;init();step=0;nextT=ac?ac.currentTime+.1:0;timer=setInterval(sched,25)}
 function stop(){clearInterval(timer);timer=0}
 function setIntense(v){intense=v}
-function set(k,v){st[k]=v;if(!ac)return;if(k==='bgm')bgmG.gain.setTargetAtTime(v?.24:0,ac.currentTime,.05);if(k==='sfx')sfxG.gain.value=v?1:0}
-function duck(on){if(ac&&st.bgm)bgmG.gain.setTargetAtTime(on?.08:.24,ac.currentTime,.1)}
+function set(k,v){st[k]=v;if(!ac)return;if(k==='bgm')bgmG.gain.setTargetAtTime(v?.36:0,ac.currentTime,.05);if(k==='sfx')sfxG.gain.value=v?1:0}
+function duck(on){if(ac&&st.bgm)bgmG.gain.setTargetAtTime(on?.12:.36,ac.currentTime,.1)}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>init(),{passive:true}));
 function setGame(id){GPF=GP[id]||[600,'triangle',2]}
