@@ -39,11 +39,12 @@ const PAYW=[[1,.53],[2,.40],[4,.05],[7,.013],[20,.007]];
 const pickPay=()=>{let r=Math.random();for(const [v,w] of PAYW){if((r-=w)<0)return v}return 1};
 /* 한 판 결과: 이김 30% · 비김 23% · 짐 47% (비기면 다시 하기라서 실제 승률은 약 39%) */
 let FJ=null,RL=1;/* 관리자 예약 · 이번 판 행운 */
-const jkL=()=>{try{return Math.max(.4,Math.min(20,A().jkLuck()))}catch(e){return 1}};
+const jkL=()=>1;/* 짱깸뽀는 흐름 조절 없음 */
+const jkWin=()=>{try{const v=+A().S.jkWin;return v>0?Math.max(.1,Math.min(.95,v)):.51}catch(e){return .51}};
 /* 행운이 높을수록 높은 배수 쪽으로 (1배↓ 2배↑ 4·7·20배↑↑) */
 const luckW=(W,L)=>{const k=Math.min(5,L),m=W.map(([v,w])=>[v,w*(v===1?Math.pow(k,-.7):v===2?Math.pow(k,.4):Math.pow(k,1.05))]);const t=m.reduce((a,x)=>a+x[1],0);return m.map(([v,w])=>[v,w/t])};
 const outcome=(dbl)=>{if(!dbl&&FJ&&FJ!=='fev'){const f=FJ;if(f==='lose'){FJ=null;return 'l'}if(f==='win')FJ=null;return 'w'}
- const r=Math.random();if(dbl)return r<1/3?'w':r<2/3?'d':'l';const pw=.38*Math.pow(Math.min(3,Math.max(.5,RL)),.6);return r<pw?'w':r<pw+.25?'d':'l'};
+ const r=Math.random();if(dbl)return r<1/3?'w':r<2/3?'d':'l';const pw=.75*jkWin();return r<pw?'w':r<pw+.25?'d':'l'};
 /* 피버 중 배당 · 연승 럭키 배당 */
 const FEVW=[[2,.55],[4,.32],[7,.10],[20,.03]],LUCKW=[[2,.70],[4,.22],[7,.06],[20,.02]];
 const pickW=W=>{let r=Math.random();for(const [v,w] of W){if((r-=w)<0)return v}return W[0][0]};

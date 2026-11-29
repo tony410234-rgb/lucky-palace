@@ -84,6 +84,15 @@ ol{padding-left:20px;margin:6px 0;font-size:13px;line-height:1.7;color:#e8d8ff}
  </div>
 
  <div class="card">
+  <h2><span data-i="🍀"></span>짱깸뽀 승률 (몰래)</h2>
+  <div class="lv" id="jv">51%</div>
+  <input id="jkw" type="range" min="20" max="90" step="1" value="51">
+  <div class="hint">동전 하나 넣었을 때 이길 확률이에요 (비기면 다시 하는 것까지 포함). 짱깸뽀는 코인이 많아도 운을 식히지 않고 이 값 그대로 적용돼요.<br>대략 <b>환수율 ≈ 승률 × 2</b> · 51% = 본전 근처 · 40% = 80% 돌려받음 · 60% = 120%</div>
+  <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><button class="go" style="flex:1;min-width:60px;padding:8px" data-jp="60">쉬움 60%</button><button class="go" style="flex:1;min-width:60px;padding:8px" data-jp="51">보통 51%</button><button class="go" style="flex:1;min-width:60px;padding:8px" data-jp="44">어려움 44%</button><button class="go" style="flex:1;min-width:60px;padding:8px" data-jp="35">지옥 35%</button></div>
+  <button class="go blue" id="sendJk">짱깸뽀 승률 적용</button>
+ </div>
+
+ <div class="card">
   <h2><span data-i="🎰"></span>다음 스핀 예약 (몰래)</h2>
   <select id="frc">
    <option value="fs">프리스핀/보너스 (모든 게임)</option>
@@ -175,7 +184,7 @@ async function send(item,label){
 const NAMES={respin:'판다 트리플 리스핀',vault:'금고 폭발',fs:'프리스핀/보너스',bonus:'보너스 게임',heart:'하트 보너스',big:'빅윈',hs:'홀드앤스핀',grand:'GRAND 잭팟',jpw:'잭팟 휠',jgrand:'휠 GRAND',pick:'진주 잭팟',pgrand:'진주 GRAND',wheel:'보너스 휠',collect:'돼지 수집',bonusA:'보너스 1탄',bonusB:'보너스 2탄',jkwin:'짱깸뽀 승리',jkj7:'짱깸뽀 7배',jkj20:'짱깸뽀 20배 잭팟',jkfev:'짱깸뽀 피버',jklose:'짱깸뽀 패배'};
 function render(d){const it=(d.items||[]).slice().reverse();
  $('log').innerHTML=it.length?it.map(x=>{const t=new Date(x.at);const ts=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
-  const w=x.t==='coins'?`코인 선물 +${fmt(x.amt)}${x.msg?` · "${x.msg}"`:''}`:x.t==='msg'?`편지 · "${x.msg}"`:x.t==='luck'?`행운 x${x.val}`:x.t==='force'?`예약 · ${NAMES[x.val]||x.val}`:x.t==='setbal'?`잔액 → ${fmt(x.val)}`:x.t;
+  const w=x.t==='coins'?`코인 선물 +${fmt(x.amt)}${x.msg?` · "${x.msg}"`:''}`:x.t==='msg'?`편지 · "${x.msg}"`:x.t==='luck'?`행운 x${x.val}`:x.t==='jkwin'?`짱깸뽀 승률 ${Math.round(x.val*100)}%`:x.t==='force'?`예약 · ${NAMES[x.val]||x.val}`:x.t==='setbal'?`잔액 → ${fmt(x.val)}`:x.t;
   return `<div><b>${ts}</b> ${w.replace(/[<>]/g,'')}</div>`}).join(''):'아직 보낸 게 없어요'}
 
 const AM=[10000,50000,100000,300000,1000000];
@@ -185,6 +194,9 @@ $('luck').oninput=e=>$('lv').textContent='x'+e.target.value;
 document.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{$('luck').value=b.dataset.lp;$('lv').textContent='x'+b.dataset.lp});
 $('sendCoins').onclick=()=>{const a=+$('amt').value;if(!(a>0))return toast('금액을 입력해 주세요');send({t:'coins',amt:a,msg:$('gmsg').value.trim()},`${fmt(a)} 코인 선물`).then(()=>$('gmsg').value='')};
 $('sendMsg').onclick=()=>{const m=$('lmsg').value.trim();if(!m)return toast('편지를 써 주세요');send({t:'msg',msg:m},'편지').then(()=>$('lmsg').value='')};
+$('jkw').oninput=e=>$('jv').textContent=e.target.value+'%';
+document.querySelectorAll('[data-jp]').forEach(b=>b.onclick=()=>{$('jkw').value=b.dataset.jp;$('jv').textContent=b.dataset.jp+'%'});
+$('sendJk').onclick=()=>send({t:'jkwin',val:+$('jkw').value/100},'짱깸뽀 승률 '+$('jkw').value+'%');
 $('sendLuck').onclick=()=>send({t:'luck',val:+$('luck').value},'행운 x'+$('luck').value);
 $('sendForce').onclick=()=>send({t:'force',val:$('frc').value},NAMES[$('frc').value]+' 예약');
 $('sendBal').onclick=()=>{const v=+$('bal').value;if(!(v>=0)||$('bal').value==='')return toast('금액을 입력해 주세요');send({t:'setbal',val:v,msg:$('bmsg').value.trim()},'잔액 설정')};

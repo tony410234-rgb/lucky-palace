@@ -1382,7 +1382,7 @@ function rollBase(){
 function admin(){
  const g=document.body.dataset.g,inGame=g!=='lobby'&&G,inJK=document.body.classList.contains('jkon');
  const JKF={win:'짱깸뽀 다음 판 승리',j7:'짱깸뽀 7배 당첨',j20:'짱깸뽀 20배 잭팟',fev:'짱깸뽀 피버 타임',lose:'짱깸뽀 다음 판 패배'};
- const fb=inJK?Object.entries(JKF).map(([k,t])=>`<button class="sm" data-j="${k}" style="min-height:40px">${t.replace('짱깸뽀 ','')}</button>`).join(''):inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?(BNAME[BM[G.id]]||'보너스')+' / '+(BNAME[BM2[G.id]]||''):FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
+ const fb=inJK?Object.entries(JKF).map(([k,t])=>`<button class="sm" data-j="${k}" style="min-height:40px">${t.replace('짱깸뽀 ','')}</button>`).join('')+`<div style="grid-column:1/-1;margin-top:6px">짱깸뽀 승률 <b id="adJv">${Math.round((S.jkWin||.51)*100)}%</b><input type="range" id="adJ" min="20" max="90" step="1" value="${Math.round((S.jkWin||.51)*100)}" style="width:100%"></div>`:inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?(BNAME[BM[G.id]]||'보너스')+' / '+(BNAME[BM2[G.id]]||''):FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
  pop.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">관리자 모드</h3>
  <p><b>코인</b> 현재 ${fmt(S.bal)}</p><div style="display:flex;gap:6px"><input id="adC" inputmode="numeric" placeholder="금액" style="flex:1;font-size:16px;border-radius:10px;border:0;padding:10px"><button class="sm" data-a="set">설정</button></div>
  <div class="btns" style="margin-top:6px"><button class="sm" data-a="p1">+100만</button><button class="sm" data-a="p10">+1000만</button><button class="sm" data-a="zero">0으로</button></div>
@@ -1408,6 +1408,7 @@ function admin(){
   sfx.click();renderBal(true);save();admin();
  };
  pop.querySelector('#adL').oninput=e=>{S.luck=+e.target.value;$('adLv').textContent='x'+S.luck;save()};
+ {const j=pop.querySelector('#adJ');if(j)j.oninput=e=>{S.jkWin=+e.target.value/100;$('adJv').textContent=e.target.value+'%';save()}}
 }
 function askPin(){
  pop.innerHTML=`<div class="card"><h3>관리자</h3><p>PIN 입력</p><input id="pinI" type="password" inputmode="numeric" style="font-size:22px;text-align:center;width:60%;border-radius:10px;border:0;padding:10px;letter-spacing:6px"><br><button class="go">확인</button></div>`;
@@ -1484,6 +1485,7 @@ async function remoteApply(it){
   S.bal+=a;save();renderBal(true);try{shower(true);sfx.pile();setTimeout(()=>shower(false),2600)}catch(e){}
  }else if(it.t==='msg'){AUDIO.sfx.heart();heartRain(36);
   await popup(`<div class="hb">💌</div><h3>주인장의 편지</h3><div class="note">"${esc(it.msg)}"</div><div class="sig" style="color:#fff">- ${own} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'hcard'});
+ }else if(it.t==='jkwin'){S.jkWin=Math.max(.1,Math.min(.95,+it.val||.51));save();
  }else if(it.t==='luck'){S.luck=Math.max(.5,Math.min(20,+it.val||1));save();
  }else if(it.t==='setbal'){S.bal=Math.max(0,Math.min(1e12,+it.val||0));save();renderBal(true);
   if(it.msg)await popup(`<div class="hb">💰</div><h3>잔액이 새로 설정됐어요</h3><div class="note">"${esc(it.msg)}"</div><div class="prize">${fmt(S.bal)}</div><button class="go">확인</button>`,{cls:'hcard'});
@@ -1498,7 +1500,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.8.2'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.8.3'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
