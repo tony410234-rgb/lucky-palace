@@ -206,7 +206,7 @@ let DT=null;
 function hands(k){if(!DT)DT=[...ui.querySelectorAll('.dt')];const st=k&&DOTS[k];DT.forEach((d,n)=>{const on=!!(st&&st.has(n));if(d._on!==on){d._on=on;d.classList.toggle('on',on)}})}
 let WS=null;
 function lamps(i,fin){if(!WS)WS=[...ui.querySelectorAll('.ws')];WS.forEach((l,j)=>{l.classList.toggle('on',j===i||(Array.isArray(i)&&i.includes(j)));l.classList.toggle('fin',!!fin&&j===i)})}
-function opt(){$('jkdbl').disabled=!(phase==='won'&&dbl<5);$('jktake').disabled=phase!=='won';$('jkout').disabled=busy||phase==='won'||phase==='dbl'||cred<=0}
+function opt(){$('jkdbl').disabled=!(phase==='won'&&dbl<5);$('jktake').disabled=phase!=='won';$('jkout').disabled=busy||phase==='dbl'||(cred<=0&&win<=0)}
 function blinkBtns(on){ui.querySelectorAll('.jkbt').forEach(b=>b.classList.toggle('blink',on))}
 
 /* ---------- 동작 ---------- */
@@ -230,8 +230,8 @@ async function play(k){if(busy)return;
  if(res==='l'){face('laugh',true);const lost=phase==='dbl'?win:0;msg(phase==='dbl'?`도전 실패… ${fmt(lost*unit)}G 날아갔다!`:'졌다~ 메롱!',true);
   say(phase==='dbl'?'아이고, 다 날아갔다!':['졌다~ 메롱!','아쉽다~','내가 이겼지롱!'][Math.floor(Math.random()*3)]);
   [523,494,466,440].forEach((f,j)=>tone(f,.18,j*.16,'square',.05,f*.96));
-  streak=0;lucky=false;if(phase!=='dbl')feverTick();win=0;dbl=0;await sleep(1100);phase=cred>0?'idle2':'idle';busy=false;face('idle');lamps(-1);hands(null);pick(null);
-  msg(cred>0?'다시 가위·바위·보!':'동전을 넣어주세요 ★ INSERT COIN ★',cred>0);blinkBtns(cred>0);paint();opt();return}
+  const wasD=phase==='dbl';streak=0;lucky=false;if(!wasD)feverTick();if(wasD)win=0;dbl=0;await sleep(1100);phase=win>0?'won':cred>0?'idle2':'idle';busy=false;face('idle');lamps(-1);hands(null);pick(null);
+  msg(win>0?`WIN ${fmt(win*unit)}G 그대로! 계속하거나 받기`:cred>0?'다시 가위·바위·보!':'동전을 넣어주세요 ★ INSERT COIN ★',cred>0||win>0);blinkBtns(cred>0);paint();opt();return}
  /* 이김 */
  face('sad');sfx('jjr');say(phase==='dbl'?'성공! 두 배!':'이겼다!');
  if(phase==='dbl'){win*=2;msg(`성공! WIN ${fmt(win*unit)}G`,true);await bigWin(win,win*unit,`DOUBLE ×${2**dbl}`);await countLed();phase='won';busy=false;paint();opt();return}
@@ -249,7 +249,7 @@ async function play(k){if(busy)return;
   const back=target===(J20+N-1)%N;lamps(target);if(back){[700,520,390].forEach((f,j)=>tone(f,.12,j*.09,'square',.06))}else{rollTick(0,1)}
   msg('아깝다~!! '+v+'배',true);say('아깝다!');await sleep(650)}
  lamps(target,true);stopDing(v);
- await sleep(450);win=v;await bigWin(v,v*unit);feverTick();msg(`${v}배 당첨! WIN ${fmt(v*unit)}G · 도전 or 받기`,true);await countLed();face('sad');
+ await sleep(450);const had=win;win+=v;await bigWin(v,v*unit);feverTick();msg(had?`${v}배 추가! WIN 누적 ${fmt(win*unit)}G`:`${v}배 당첨! WIN ${fmt(win*unit)}G · 계속·도전·받기`,true);await countLed();face('sad');
  phase='won';dbl=0;busy=false;paint();opt()}
 /* ---------- 룰렛 소리 (또로로롱) ---------- */
 const XY=[1568,1760,2093,2349,2637,3136,2637,2349,2093,1760];
@@ -321,7 +321,7 @@ function noiseRattle(){for(let j=0;j<5;j++)tone(2600+Math.random()*1800,.025,j*.
 function medal(){const t=$('jktray');const m=document.createElement('img');m.className='jkmd';m.src=URL_(MEDAL);const x=10+Math.random()*80;m.style.left=x+'%';m.style.top='-26px';t.appendChild(m);
  m.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*30}px,${40+Math.random()*20}px) rotate(${Math.random()*540}deg)`}],{duration:300+Math.random()*160,easing:'cubic-bezier(.45,0,.85,1.5)',fill:'forwards'});
  const ms=t.querySelectorAll('.jkmd');if(ms.length>90)ms[0].remove()}
-async function cashOut(){if(busy||cred<=0||phase==='won'||phase==='dbl')return;busy=true;opt();const amt=cred*unit;
+async function cashOut(){if(busy||phase==='dbl'||(cred<=0&&win<=0))return;if(win>0){cred+=win;win=0;dbl=0;phase='idle'}busy=true;opt();const amt=cred*unit;
  cred=0;paint();await zzz(Math.min(80,14+amt/unit*3));
  trayAmt+=amt;phase='idle';busy=false;$('jkcrv');$('jktrv').textContent=fmt(trayAmt);$('jktray').classList.add('ready');msg('메달이 나왔어요! 아래 메달을 눌러서 가져가세요',true);say('메달 가져가!');blinkBtns(false);paint();opt()}
 /* 메달을 눌러 내 지갑으로 짤랑짤랑 */
