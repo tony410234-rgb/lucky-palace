@@ -102,10 +102,14 @@ const sfx={
 };
 /* ---------- BGM ---------- */
 const MAJ=[0,2,4,5,7,9,11];
+const JKMEL=[[[0,7,1],[2,7,1],[4,4,1],[6,7,2],[8,12,2],[10,9,1],[12,7,2],[14,4,2]],[[0,9,1],[2,9,1],[4,5,1],[6,9,2],[8,12,2],[10,14,1],[12,12,2],[14,9,2]],[[0,11,1],[2,11,1],[4,7,1],[6,11,2],[8,14,2],[10,16,1],[12,14,2],[14,11,2]],[[0,12,3],[4,7,1],[6,4,1],[8,0,3],[12,7,1],[13,9,1],[14,11,1],[15,12,1]],[[0,16,1],[2,14,1],[4,12,1],[6,7,2],[8,16,2],[10,14,1],[12,12,2],[14,7,2]],[[0,17,1],[2,16,1],[4,14,1],[6,9,2],[8,17,2],[10,16,1],[12,14,2],[14,12,2]],[[0,14,1],[1,14,1],[2,14,1],[4,16,1],[6,14,1],[8,11,2],[10,7,2],[12,11,1],[13,12,1],[14,14,2]],[[0,12,2],[2,7,1],[4,12,2],[6,16,1],[8,19,4],[12,12,2],[14,24,2]]];
 const TH={
- jk:{bpm:168,root:48,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],swing:0,arp:true,
-  lead:{wave:'square',rh:'x.xxx.x.x.xxx.x.',v:.045,cut:5000,oct:12},bass:{wave:'square',pat:'x.x.x.x.x.x.x.x.',mode:'walk',v:.12},pad:{wave:'square',v:.01,cut:1500},
-  dr:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.012}},
+ jk:{bpm:176,root:48,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],swing:0,arp:true,mel:JKMEL,
+ lead:{wave:'square',rh:'x',v:.05,cut:5200,oct:24},bass:{wave:'square',pat:'x.xxx.xxx.xxx.xx',mode:'walk',v:.1},pad:{wave:'square',v:.008,cut:1500},
+ dr:{k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',hv:.014,wb:'......x.......x.'}},
+ jkF:{bpm:204,root:50,scale:[0,2,4,7,9],chords:[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],swing:0,arp:true,mel:JKMEL,
+ lead:{wave:'square',rh:'x',v:.055,cut:6000,oct:24},bass:{wave:'sawtooth',pat:'xxxxxxxxxxxxxxxx',mode:'root',v:.09,cut:900},pad:{wave:'sawtooth',v:.012,cut:2200},
+ dr:{k:'x...x...x...x.x.',s:'....x.......x.xx',t:'...x.......x..x.',h:'xxxxxxxxxxxxxxxx',hv:.014,wb:'x.x.x.x.x.x.x.x.'}},
  love:{bpm:118,root:53,scale:[0,2,4,5,7,9,11],swing:.08,chords:[[0,4,7,11],[9,12,16,19],[5,9,12,16],[7,11,14,17]],
   lead:{wave:'triangle',rh:'x..x..x.x.x..x..',v:.05,cut:3200,oct:12},bass:{wave:'sine',pat:'x...x.x.x...x.x.',mode:'walk',v:.2},pad:{wave:'sine',v:.035,cut:1800},arp:true,
   dr:{k:'x.......x.......',s:'....x.......x...',h:'..x...x...x...x.',hv:.01}},
@@ -154,6 +158,7 @@ const TH={
 };
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function build(th,name){
+ if(th.mel)return {th,bars:th.mel.length,mel:th.mel.map(b=>b.map(x=>[...x]))};
  const R=rng([...name].reduce((a,c)=>a*31+c.charCodeAt(0),7));
  const sc=th.scale,deg=i=>{const o=Math.floor(i/sc.length);return sc[((i%sc.length)+sc.length)%sc.length]+12*o};
  const bars=8,mel=[];let cur=sc.length*1+2;
