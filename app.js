@@ -1500,7 +1500,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.8.5'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.8.6'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
@@ -1556,6 +1556,7 @@ async function moodFetch(){if(!S.owner||!window.NET||!NET.ok())return;try{const 
 async function moodHistOwner(){try{const d=await NET.req('GET','mood')||{};const L=Object.keys(d).sort().reverse().slice(0,60).map(k=>d[k]);S.moods=L.reverse().map(m=>({...m,sync:1}))}catch(e){}moodHist()}
 function moodHist(){const L=(S.moods||[]).slice().reverse();
  popup(`<h3>지난 기분 기록</h3><div class="mhist">${L.map(m=>{const M=MOODS.find(x=>x.k===m.k)||MOODS[0];return `<div><img src="${U(moodSVG(M))}" alt=""><span><b>${m.day} · ${M.n}</b><small>${m.t?escH(m.t):''}</small></span></div>`}).join('')||'<p>아직 기록이 없어요</p>'}</div><button class="go">닫기</button>`)}
+{let rf=0;for(const k of ['heStack','nhStack','npStack','mpStack']){if(S[k]>0){rf+=S[k];S[k]=0}}if(rf>0){S.bal+=rf;save();renderBal();setTimeout(()=>toast(`카드게임 남은 칩 ${fmt(rf)}G를 돌려받았어요`,2200),1500)}}
 renderMood();setTimeout(moodSync,20000);setInterval(()=>{if(S.owner&&document.body.classList.contains('lob'))moodFetch()},120000);
 
 (async()=>{const L=window.LOVE||{};heartRain(46);

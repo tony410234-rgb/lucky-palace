@@ -370,7 +370,7 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  btn=nextIdx(btn,p=>p.inh);placeDB();HID=false;P.forEach(p=>{p.up=new Set();p.rz=0});$('npboard').firstElementChild.classList.remove('jk');document.querySelectorAll('#np .npbmb').forEach(b=>b.innerHTML='');
  P.forEach(p=>{if(p.inh){put(p,T.sb);act(p,'앤티 '+short(T.sb))}});sfx2('chip',4);if(handNo===1||Math.random()<.35)DL.say(pick(['카드 넉 장 나갑니다~','뉴포커 시작할게요~','폭탄 카드 기대하세요~']));saveStk();
  await W(TT(500,250));await collect(W);
- const dealTo=async(p,up,hid)=>{const c=deck.pop();p.hole.push(c);if(up)p.up.add(c);const h=sEl(p.i).querySelector('.nphole');const d=cardDiv(c,true);if(hid)d.classList.add('hid');d.style.visibility='hidden';h.appendChild(d);await flyCard(d,c,true,W);d.style.visibility='';if(p.i===0||up){d.dataset.up=1;if(up&&p.i===0)d.classList.add('pub');await flipIn(d,c)}};
+ const dealTo=async(p,up,hid)=>{const c=deck.pop();p.hole.push(c);if(up)p.up.add(c);const h=sEl(p.i).querySelector('.nphole');const d=cardDiv(c,true);if(hid)d.classList.add('hid');d.style.visibility='hidden';h.appendChild(d);await flyCard(d,c,true,W);snap();d.style.visibility='';if(p.i===0||up){d.dataset.up=1;if(up&&p.i===0)d.classList.add('pub');await flipIn(d,c)}};
  for(let r=0;r<4;r++)for(let k=1;k<=5;k++){const p=P[(btn+k)%5];if(!p.inh)continue;await dealTo(p,false,false)}
  await W(250);
  /* 1) 4장 중 1장 버리기 */
@@ -457,7 +457,7 @@ async function seat(t,restore=0){T=t;if(restore)P[0].stack=restore;else{const am
 
 function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toast('한 번 더 누르면 토너먼트를 포기해요 (참가비 환불 없음)');setTimeout(()=>tryClose.tq=0,2200);return}tryClose.tq=0;if(TOUR){close();return}if(MP&&MP.role==='guest'&&!(inHand&&p.inh&&!p.folded)){close();return}if(inHand&&p.inh&&!p.folded){
   if(meWait){if(!tryClose.ok){tryClose.ok=1;api().toast('한 번 더 누르면 폴드하고 나가요');setTimeout(()=>tryClose.ok=0,2000);return}tryClose.ok=0;meAct({t:'fold'})}
-  else{api().toast('내 차례에 나갈 수 있어요 (폴드 후 퇴장)');return}}
+  else{if(!tryClose.ok2){tryClose.ok2=1;api().toast('한 번 더 누르면 다이하고 나가요 (남은 칩은 돌려받아요)');setTimeout(()=>tryClose.ok2=0,2200);return}tryClose.ok2=0;p.folded=true}}
  close()}
 
 async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('bj')}catch(e){}
@@ -608,6 +608,10 @@ async function joinFlow(me){modal(`<h3>방 코드 입력</h3><input id="mpcode" 
   await NM().req('PUT',RP()+'/guest',{name:me,buy,at:Date.now()});
   STATS.ev('mp');unmodal();$('npblind').textContent=`${t.name} · 앤티 ${short(t.sb)}`;msg('입장 완료!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}}
+/* 손님 화면: 새 카드가 딜러 쪽에서 날아오게 (순서대로) */
+let gQ=Promise.resolve();
+function gDeal(d,c){d.style.visibility='hidden';gQ=gQ.then(async()=>{if(!d.isConnected)return;const pt=$('npp'+'ot')||$('nppot');const a=pt.getBoundingClientRect(),b=d.getBoundingClientRect();const im=document.createElement('img');im.src=api().U(K().BACK);im.style.cssText=`position:fixed;left:0;top:0;width:${b.width}px;height:${b.height}px;z-index:60;pointer-events:none;border-radius:6px`;document.body.appendChild(im);
+ sfx('flip');await im.animate([{transform:`translate(${a.left+a.width/2-b.width/2}px,${a.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${b.left}px,${b.top}px) rotate(0) scale(1)`}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>{});im.remove();d.style.visibility='';if(c>=0)flipIn(d,c)})}
 let gBusy=Promise.resolve();
 function guestOn(path,m,gone){if(!MP||MP.role!=='guest')return;
  if(gone||(path==='/'&&!m.host)){msg('방이 닫혔어요','');setTimeout(()=>close(),1600);return}
@@ -635,7 +639,7 @@ function gRender(st){
   const want=arr(q.c);const h=sEl(v).querySelector('.nphole');p.rc=p.rc||[];
   if(!want.length&&p.rc.length){p.rc=[];h.innerHTML=''}
   if(want.length&&want.length<p.rc.length){const kids=[...h.children];let ri=kids.length-1;if(v===0){const ws=new Set(want);const f=kids.findIndex(d=>!ws.has(+d.dataset.c));if(f>=0)ri=f}else{const f=kids.findIndex((d,i)=>+d.dataset.c>=0&&!want.includes(+d.dataset.c));if(f>=0)ri=f}const d=kids[ri];if(d)d.remove();p.rc=[...h.children].map(x=>+x.dataset.c);sfx2('cardSlide')}
-  for(let k=0;k<want.length;k++){const c=want[k];if(p.rc[k]===undefined){p.rc[k]=c;const d=cardDiv(c,c<0);if(k===2&&HID)d.classList.add('hid');h.appendChild(d);d.animate([{opacity:0,transform:'translateY(-3cqw) scale(.6)'},{opacity:1,transform:'none'}],{duration:260});sfx('flip')}
+  for(let k=0;k<want.length;k++){const c=want[k];if(p.rc[k]===undefined){p.rc[k]=c;const d=cardDiv(c,true);if(k===2&&HID)d.classList.add('hid');h.appendChild(d);gDeal(d,c)}
    else if(p.rc[k]<0&&c>=0){p.rc[k]=c;const d=h.children[k];if(d){d.dataset.c=c;d.dataset.up=1;flipIn(d,c)}}}
   p.hole=want.filter(c=>c>=0);p.up=new Set(arr(q.u));if(v===0)[...h.children].forEach(d=>d.classList.toggle('pub',p.up.has(+d.dataset.c)));
   const sd=sEl(v).querySelector('.npsd');if(q.sd){sd.textContent=q.sd;sd.classList.add('on')}else sd.classList.remove('on');

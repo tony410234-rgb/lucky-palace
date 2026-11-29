@@ -317,7 +317,7 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  const sb=nextIdx(btn,p=>p.inh),bb=nextIdx(sb,p=>p.inh);
  put(P[sb],T.sb);act(P[sb],'SB '+short(T.sb));put(P[bb],T.bb);act(P[bb],'BB '+short(T.bb));cur=T.bb;sfx2('chip',3);if(handNo===1||Math.random()<.35)DL.say(pick(['카드 나갑니다~','자, 딜 들어갈게요~','좋은 패 들어오길!']));saveStk();
  await W(TT(400,200));
- for(let r=0;r<2;r++)for(let k=1;k<=5;k++){const p=P[(btn+k)%5];if(!p.inh)continue;const c=deck.pop();p.hole.push(c);const h=sEl(p.i).querySelector('.hehole');const d=cardDiv(c,true);d.style.visibility='hidden';h.appendChild(d);await flyCard(d,c,true,W);d.style.visibility='';if(p.i===0)flipIn(d,c)}
+ for(let r=0;r<2;r++)for(let k=1;k<=5;k++){const p=P[(btn+k)%5];if(!p.inh)continue;const c=deck.pop();p.hole.push(c);const h=sEl(p.i).querySelector('.hehole');const d=cardDiv(c,true);d.style.visibility='hidden';h.appendChild(d);await flyCard(d,c,true,W);snap();d.style.visibility='';if(p.i===0)flipIn(d,c)}
  await W(250);myInfo();
  const st=[[0,'프리플랍'],[3,'플랍'],[1,'턴'],[1,'리버']];
  for(let s=0;s<4;s++){stage=st[s][1];
@@ -382,7 +382,7 @@ async function seat(t,restore=0){T=t;if(restore)P[0].stack=restore;else{const am
 
 function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toast('한 번 더 누르면 토너먼트를 포기해요 (참가비 환불 없음)');setTimeout(()=>tryClose.tq=0,2200);return}tryClose.tq=0;if(TOUR){close();return}if(MP&&MP.role==='guest'&&!(inHand&&p.inh&&!p.folded)){close();return}if(inHand&&p.inh&&!p.folded){
   if(meWait){if(!tryClose.ok){tryClose.ok=1;api().toast('한 번 더 누르면 폴드하고 나가요');setTimeout(()=>tryClose.ok=0,2000);return}tryClose.ok=0;meAct({t:'fold'})}
-  else{api().toast('내 차례에 나갈 수 있어요 (폴드 후 퇴장)');return}}
+  else{if(!tryClose.ok2){tryClose.ok2=1;api().toast('한 번 더 누르면 다이하고 나가요 (남은 칩은 돌려받아요)');setTimeout(()=>tryClose.ok2=0,2200);return}tryClose.ok2=0;p.folded=true}}
  close()}
 
 async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('bj')}catch(e){}
@@ -483,8 +483,8 @@ async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList
  let me=nm;$('mpwho').onclick=e=>{const b=e.target.closest('button');if(!b)return;me=b.dataset.n;[...$('mpwho').children].forEach(x=>x.style.outline=x===b?'3px solid #fff':'none')};
  $('hex').onclick=()=>{unmodal();close()};
  $('mpmk').onclick=()=>{if(!me){api().toast('먼저 누구인지 골라주세요');return}S.mpName=me;api().save();
-  modal(`<h3>어떤 게임?</h3><div class="hetb"><button id="mpghe" style="background:linear-gradient(#2a8a5a,#0a4a2a)">텍사스 홀덤<small>AI 3명 + 둘이서</small></button><button id="mpgnh" style="background:linear-gradient(#b07aff,#5a24b0)">뉴홀덤<small>3장 받고 1장 버리기</small></button><button id="mpgnp" style="background:linear-gradient(#ff6a7a,#a01434)">뉴포커<small>폭탄·조커 카드</small></button><button id="mpgbj" style="background:linear-gradient(#8a4ae0,#3a1a8a)">블랙잭<small>AI 3명 + 둘이서</small></button></div><button class="hex" id="hex">뒤로</button>`);
-  $('hex').onclick=()=>{unmodal();openMP()};$('mpghe').onclick=()=>{unmodal();hostFlow(me)};$('mpgbj').onclick=()=>{unmodal();close();window.BJ&&BJ.hostMP(me)};$('mpgnh').onclick=()=>{unmodal();close();window.NH&&NH.hostMP(me)};$('mpgnp').onclick=()=>{unmodal();close();window.NP&&NP.hostMP(me)}};
+  modal(`<h3>어떤 게임?</h3><div class="hetb"><button id="mpghe" style="background:linear-gradient(#2a8a5a,#0a4a2a)">텍사스 홀덤<small>AI 3명 + 둘이서</small></button><button id="mpgnp" style="background:linear-gradient(#ff6a7a,#a01434)">뉴포커<small>폭탄·조커 카드</small></button><button id="mpgbj" style="background:linear-gradient(#8a4ae0,#3a1a8a)">블랙잭<small>AI 3명 + 둘이서</small></button></div><button class="hex" id="hex">뒤로</button>`);
+  $('hex').onclick=()=>{unmodal();openMP()};$('mpghe').onclick=()=>{unmodal();hostFlow(me)};$('mpgbj').onclick=()=>{unmodal();close();window.BJ&&BJ.hostMP(me)};$('mpgnp').onclick=()=>{unmodal();close();window.NP&&NP.hostMP(me)}};
  $('mpjn').onclick=()=>{if(!me){api().toast('먼저 누구인지 골라주세요');return}S.mpName=me;api().save();joinFlow(me)}}
 
 async function hostFlow(me){const t=await buyModal(false);if(!t){close();return}
@@ -520,6 +520,10 @@ async function joinFlow(me){modal(`<h3>방 코드 입력</h3><input id="mpcode" 
   await NM().req('PUT',RP()+'/guest',{name:me,buy,at:Date.now()});
   STATS.ev('mp');unmodal();$('heblind').textContent=`${t.name} · 블라인드 ${short(t.sb)}/${short(t.bb)}`;msg('입장 완료!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}}
+/* 손님 화면: 새 카드가 딜러 쪽에서 날아오게 (순서대로) */
+let gQ=Promise.resolve();
+function gDeal(d,c){d.style.visibility='hidden';gQ=gQ.then(async()=>{if(!d.isConnected)return;const pt=$('hep'+'ot')||$('hepot');const a=pt.getBoundingClientRect(),b=d.getBoundingClientRect();const im=document.createElement('img');im.src=api().U(K().BACK);im.style.cssText=`position:fixed;left:0;top:0;width:${b.width}px;height:${b.height}px;z-index:60;pointer-events:none;border-radius:6px`;document.body.appendChild(im);
+ sfx('flip');await im.animate([{transform:`translate(${a.left+a.width/2-b.width/2}px,${a.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${b.left}px,${b.top}px) rotate(0) scale(1)`}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>{});im.remove();d.style.visibility='';if(c>=0)flipIn(d,c)})}
 let gBusy=Promise.resolve();
 function guestOn(path,m,gone){if(!MP||MP.role!=='guest')return;
  if(gone||(path==='/'&&!m.host)){msg('방이 닫혔어요','');setTimeout(()=>close(),1600);return}
@@ -546,7 +550,7 @@ function gRender(st){
   setSeatUI(v,q.n,q.a||'her');paint(p);
   const want=arr(q.c);const h=sEl(v).querySelector('.hehole');p.rc=p.rc||[];
   if(!want.length&&p.rc.length){p.rc=[];h.innerHTML=''}
-  for(let k=0;k<want.length;k++){const c=want[k];if(p.rc[k]===undefined){p.rc[k]=c;const d=cardDiv(c,c<0);h.appendChild(d);d.animate([{opacity:0,transform:'translateY(-3cqw) scale(.6)'},{opacity:1,transform:'none'}],{duration:260});sfx('flip')}
+  for(let k=0;k<want.length;k++){const c=want[k];if(p.rc[k]===undefined){p.rc[k]=c;const d=cardDiv(c,true);h.appendChild(d);gDeal(d,c)}
    else if(p.rc[k]<0&&c>=0){p.rc[k]=c;const d=h.children[k];if(d){d.dataset.c=c;flipIn(d,c)}}}
   p.hole=want.filter(c=>c>=0);
   const sd=sEl(v).querySelector('.hesd');if(q.sd){sd.textContent=q.sd;sd.classList.add('on')}else sd.classList.remove('on');
@@ -569,5 +573,5 @@ function gRebuy(){const t=T;const amt=Math.min(t.buy,bal());
 
 css();
 window.HE={_s:()=>({inHand,turnI,cur,pot,stage,mw:!!meWait,board:board.length,gen,T:T.bb}),_P:()=>P,isTour:()=>!!TOUR,open,openMP,close,ev7,hname,equity,get card(){const k=K();return `<button class="gcard c-he" data-ext="he"><span class="rays"></span><span class="bdg">NEW</span><span class="hero hehero"><span>${k.cardSVG('A','s')}</span><span>${k.cardSVG('A','h')}</span></span><b class="en" style="font-family:Bungee,sans-serif">HOLD'EM</b><span class="kn">텍사스 홀덤</span><small>AI 4명 · 실시간 족보·승률 표시</small></button>`},
- get mpcard(){const k=K();return `<button class="gcard c-mp" data-ext="mp"><span class="rays"></span><span class="bdg">2인</span><span class="hero hehero mphero">${MPART}</span><b class="en" style="font-family:Bungee,sans-serif">TOGETHER</b><span class="kn">같이하기</span><small>홀덤·뉴홀덤·뉴포커·블랙잭 ♥</small></button>`}};
+ get mpcard(){const k=K();return `<button class="gcard c-mp" data-ext="mp"><span class="rays"></span><span class="bdg">2인</span><span class="hero hehero mphero">${MPART}</span><b class="en" style="font-family:Bungee,sans-serif">TOGETHER</b><span class="kn">같이하기</span><small>홀덤·뉴포커·블랙잭 ♥</small></button>`}};
 })();
