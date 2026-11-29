@@ -17,8 +17,8 @@ let es=null,lch=null;
 function listen(path,cb){stop();let m={};
  if(mock){m=getAt(mdb(),path)||{};setTimeout(()=>cb('/',m,!getAt(mdb(),path)),0);
   lch=new BroadcastChannel('tlmock');lch.onmessage=e=>{const d=e.data;if(!d.path.startsWith(path))return;const rel=d.path.slice(path.length)||'/';
-   if(rel==='/'){m=d.method==='DELETE'?{}:(d.val||{});cb('/',m,d.method==='DELETE');return}
-   if(d.method==='PATCH'){for(const k in d.val)setAt(m,rel+'/'+k,d.val[k])}else setAt(m,rel,d.method==='DELETE'?null:d.val);cb(rel,m,false)};return}
+   if(rel==='/'&&d.method!=='PATCH'){m=d.method==='DELETE'?{}:(d.val||{});cb('/',m,d.method==='DELETE');return}
+   if(d.method==='PATCH'){for(const k in d.val)setAt(m,(rel==='/'?'':rel)+'/'+k,d.val[k])}else setAt(m,rel,d.method==='DELETE'?null:d.val);cb(rel,m,false)};return}
  es=new EventSource(base()+'/'+path+'.json');
  es.addEventListener('put',e=>{const d=JSON.parse(e.data);if(d.path==='/'){m=d.data||{};cb('/',m,d.data===null)}else{setAt(m,d.path,d.data);cb(d.path,m,false)}});
  es.addEventListener('patch',e=>{const d=JSON.parse(e.data);for(const k in d.data)setAt(m,d.path+'/'+k,d.data[k]);cb(d.path,m,false)});

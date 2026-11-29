@@ -471,17 +471,22 @@ const myAv=()=>MP?MP.me.av:'her';
 const myVo=()=>MP?MP.me.vo:'her';
 const who=n=>n==='태율'?{name:'태율',av:'ty',vo:'dealer'}:{name:n||'소현',av:'her',vo:'her'};
 const RP=()=>'rooms/'+MP.code;
-function evt(o){if(!MP||MP.role!=='host')return;const n=++MP.evN;NM().req('PUT',RP()+'/ev/'+n,o).catch(()=>{})}
+/* 네트워크 묶음 전송: 이벤트+상태를 40ms마다 한 번에, 순서대로 */
+let NQ={},NQt=0,NQbusy=null;
+function nq(k,v){NQ[k]=v;if(!NQt)NQt=setTimeout(nflush,40)}
+async function nflush(){NQt=0;if(NQbusy){await NQbusy}if(!MP||MP.role!=='host'){NQ={};return}const b=NQ;NQ={};if(!Object.keys(b).length)return;
+ NQbusy=NM().req('PATCH',RP(),b).catch(()=>{}).finally(()=>{NQbusy=null});await NQbusy;if(Object.keys(NQ).length&&!NQt)NQt=setTimeout(nflush,0)}
+function evt(o){if(!MP||MP.role!=='host')return;const n=++MP.evN;nq('ev/'+n,o)}
 function snap(){if(!MP||MP.role!=='host'||!MP.live)return;clearTimeout(snap.t);snap.t=setTimeout(()=>{
  const st={rz:RAISES,hd:HID?1:0,hid:handNo,pot,cur,minR,btn,turn:turnI,board:board.slice(),inHand,T:T.id,blind:$('nhblind').textContent,msg:MP.msg||null,need:MP.need||null,
   ps:P.map(p=>({n:p.i===0?myName():p.nm,a:p.i===0?myAv():p.ak,s:p.stack,b:p.bet||0,f:!!p.folded,al:!!p.allin,o:!!p.out,h:!!p.inh,sd:p.sdT||'',w:!!p.win,k:!!p.chk,
    c:(!p.hole||!p.hole.length||(p.folded&&p.i!==MP.G))?[]:(p.i===MP.G||p.shown)?p.hole.slice():p.hole.map(()=>-1)}))};
- NM().req('PUT',RP()+'/st',st).catch(()=>{})},70)}
+ nq('st',st)},25)}
 async function discardRemote(p,W){const n=++MP.needN;MP.need={s:p.i,n,d:1};snap();const t0=Date.now();
- while(true){await W(150);const ga=MP.m&&MP.m.ga;if(ga&&ga.n===n&&ga.a&&ga.a.dx!==undefined){MP.need=null;snap();return Math.max(0,Math.min(2,+ga.a.dx||0))}
+ while(true){await W(50);const ga=MP.m&&MP.m.ga;if(ga&&ga.n===n&&ga.a&&ga.a.dx!==undefined){MP.need=null;snap();return Math.max(0,Math.min(2,+ga.a.dx||0))}
   if(MP.gone||Date.now()-t0>25000){MP.need=null;snap();let bi=0,bs=-1;for(let x=0;x<3;x++){const sc=chen(p.hole.filter((_,j)=>j!==x));if(sc>bs){bs=sc;bi=x}}return bi}}}
 async function decideRemote(p,W){const n=++MP.needN;MP.need={s:p.i,n};snap();const t0=Date.now();
- while(true){await W(150);const ga=MP.m&&MP.m.ga;if(ga&&ga.n===n){MP.need=null;snap();return ga.a}
+ while(true){await W(50);const ga=MP.m&&MP.m.ga;if(ga&&ga.n===n){MP.need=null;snap();return ga.a}
   if(MP.gone||Date.now()-t0>60000){MP.need=null;snap();return cur-p.bet>0?{t:'fold'}:{t:'check'}}}}
 function mpUI(){const on=!!MP;$('nhheart').style.display=on?'':'none';$('nhrk').style.display=on&&innerWidth<700?'none':''}
 function refundMP(){const S=api().S;if(S.mpStack>0){setBal(bal()+S.mpStack);S.mpStack=0;api().save()}}
@@ -563,7 +568,7 @@ function guestOn(path,m,gone){if(!MP||MP.role!=='guest')return;
  if(m.heart)onHeart(m.heart);
  const ev=m.ev||{};const mx=Math.max(0,...Object.keys(ev).map(Number).filter(n=>n>0));
  for(let g=0;g<500;g++){if(ev[MP.evN+1]){MP.gapT=0;const e=ev[++MP.evN];try{gEv(e)}catch(x){console.error(x)}continue}
-  if(mx>MP.evN){if(!MP.gapT)MP.gapT=Date.now();if(Date.now()-MP.gapT>1500){MP.evN++;MP.gapT=0;continue}}break}
+  if(mx>MP.evN){if(!MP.gapT)MP.gapT=Date.now();if(Date.now()-MP.gapT>500){MP.evN++;MP.gapT=0;continue}}break}
  if(m.st&&(path==='/'||path.startsWith('/st')))gRender(m.st)}
 function gEv(e){const v=GV(e.s||0);const p=P[v];
  if(e.t==='act'){if(!p)return;const a=sEl(v).querySelector('.nhact');a.textContent=e.txt;a.className='nhact on '+(e.cls||'');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),1600);

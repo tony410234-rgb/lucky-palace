@@ -259,11 +259,16 @@ const myName=()=>MP?MP.me.name:((window.LOVE||{}).her||'소현');
 const myVo=()=>MP?MP.me.vo:'her';
 const RP=()=>'rooms/'+MP.code;
 const GVb=s=>!MP||MP.role!=='guest'?s:s===2?3:s===3?2:s;
-function evt(o){if(!MP||MP.role!=='host')return;NM().req('PUT',RP()+'/ev/'+(++MP.evN),o).catch(()=>{})}
+/* 네트워크 묶음 전송: 이벤트+상태를 40ms마다 한 번에, 순서대로 */
+let NQ={},NQt=0,NQbusy=null;
+function nq(k,v){NQ[k]=v;if(!NQt)NQt=setTimeout(nflush,40)}
+async function nflush(){NQt=0;if(NQbusy){await NQbusy}if(!MP||MP.role!=='host'){NQ={};return}const b=NQ;NQ={};if(!Object.keys(b).length)return;
+ NQbusy=NM().req('PATCH',RP(),b).catch(()=>{}).finally(()=>{NQbusy=null});await NQbusy;if(Object.keys(NQ).length&&!NQt)NQt=setTimeout(nflush,0)}
+function evt(o){if(!MP||MP.role!=='host')return;nq('ev/'+(++MP.evN),o)}
 function msgB(t,s=''){msg(t,s);evt({t:'msg',m:t,s})}
 function gbSend(){if(!MP||MP.role!=='guest')return;const me=seats[2];NM().req('PUT',RP()+'/gb',{for:MP.rn+1,bet:me.bet,pp:me.pp,ready:!!MP.ready,bal:bal()}).catch(()=>{})}
 async function remoteDecide(s,h,hi){$('bjhint').textContent=`${s.nm} 차례… 기다리는 중`;const n=++MP.needN;evt({t:'need',hi,n,bet:h.bet,nh:s.hands.length});const t0=Date.now();
- while(true){await sleep(150);const ga=MP&&MP.m.ga;if(ga&&ga.n===n)return ga.a;if(!MP||MP.gone||Date.now()-t0>45000)return 'S'}}
+ while(true){await sleep(50);const ga=MP&&MP.m.ga;if(ga&&ga.n===n)return ga.a;if(!MP||MP.gone||Date.now()-t0>45000)return 'S'}}
 function setSeat(i,name,av){const e=$('bjs'+i);e.querySelector('.bjwho b').textContent=name;e.querySelector('.bjwho img').src=A.U(av)}
 function solo(){const her=(window.LOVE||{}).her||'소현';seats.forEach(s=>{s.remote=false;s.ai=s.i===2?null:AIS[[0,1,-1,2,3][s.i]];setSeat(s.i,s.i===2?her:s.ai.name,s.i===2?avOf('her'):s.ai.av)})}
 function mpUI(){$('bjheart').style.display=MP?'':'none';$('bjroom').textContent=MP?`방 ${MP.code} · ${MP.me.name}♥${MP.other?MP.other.name:'?'}`:''}
@@ -297,7 +302,7 @@ async function joinMP(me,code,room){MP={role:'guest',code,me:who(me),other:who(r
   if(m.heart)onHeart(m.heart);
   const ev=m.ev||{};const mx=Math.max(0,...Object.keys(ev).map(Number).filter(n=>n>0));
   for(let k=0;k<800;k++){if(ev[MP.evN+1]){MP.gapT=0;const e=ev[++MP.evN];MP.q=MP.q.then(()=>gEv(e)).catch(x=>console.error(x));continue}
-   if(mx>MP.evN){if(!MP.gapT)MP.gapT=Date.now();if(Date.now()-MP.gapT>1500){MP.evN++;MP.gapT=0;continue}}break}})}
+   if(mx>MP.evN){if(!MP.gapT)MP.gapT=Date.now();if(Date.now()-MP.gapT>500){MP.evN++;MP.gapT=0;continue}}break}})}
 async function gEv(e){if(!MP)return;const v=GVb(e.s);const s=seats[v];
  switch(e.t){
  case 'hello':break;
