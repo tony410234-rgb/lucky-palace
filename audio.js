@@ -1,4 +1,4 @@
-const AUDIO=(()=>{
+const AUDIO=(()=>{let MX=1;
 let ac=null,bgmG,sfxG,comp,noiseBuf;
 const st={bgm:true,sfx:true};
 function init(){
@@ -6,7 +6,7 @@ function init(){
  try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
  comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
  const m=ac.createGain();m.gain.value=.9;comp.connect(m).connect(ac.destination);
- bgmG=ac.createGain();bgmG.gain.value=st.bgm?.36:0;bgmG.connect(comp);
+ bgmG=ac.createGain();bgmG.gain.value=st.bgm?.36*MX:0;bgmG.connect(comp);
  sfxG=ac.createGain();sfxG.gain.value=st.sfx?1:0;sfxG.connect(comp);
  try{const rv=ac.createConvolver(),len=ac.sampleRate*1.4,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}rv.buffer=ir;const send=ac.createGain();send.gain.value=.22;sfxG.connect(send);send.connect(rv);rv.connect(comp)}catch(e){}
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -223,10 +223,11 @@ let LOBBY='lobby';function setLobby(n){LOBBY=TH[n]?n:'lobby'}
 function play(name,force){if(name==='lobby')name=LOBBY;if(!TH[name])name='lobby';if(cur===name&&timer&&!force)return;stop();cur=name;song=build(TH[name],name);intense=false;init();step=0;nextT=ac?ac.currentTime+.1:0;timer=setInterval(sched,25)}
 function stop(){clearInterval(timer);timer=0}
 function setIntense(v){intense=v}
-function set(k,v){st[k]=v;if(!ac)return;if(k==='bgm')bgmG.gain.setTargetAtTime(v?.36:0,ac.currentTime,.05);if(k==='sfx')sfxG.gain.value=v?1:0}
-function duck(on){if(ac&&st.bgm)bgmG.gain.setTargetAtTime(on?.12:.36,ac.currentTime,.1)}
+function set(k,v){st[k]=v;if(!ac)return;if(k==='bgm')bgmG.gain.setTargetAtTime(v?.36*MX:0,ac.currentTime,.05);if(k==='sfx')sfxG.gain.value=v?1:0}
+function duck(on){if(ac&&st.bgm)bgmG.gain.setTargetAtTime((on?.12:.36)*MX,ac.currentTime,.1)}
+function setMix(m){MX=m;if(!ac)return;if(st.bgm)bgmG.gain.setTargetAtTime(.36*MX,ac.currentTime,.1);if(st.sfx)sfxG.gain.setTargetAtTime(Math.min(1.25,MX),ac.currentTime,.1)}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>init(),{passive:true}));
 function setGame(id){GPF=GP[id]||[600,'triangle',2]}
-return {init,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,setGame,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
+return {init,setMix,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,setGame,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
 })();

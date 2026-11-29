@@ -79,7 +79,7 @@ function boom(n=1){if(RM)return;const cx0=innerWidth/2,cy0=innerHeight*.42;
  burst(90)}
 /* ---------- 아나운서 (음성 + 큰 글자) ---------- */
 /* 음성: 캐릭터별 목소리(성별·톤·속도) — 앱(v4.1 APK)에서는 고품질 한국어 음성 자동 선택 */
-const VOX={ann:{g:'f',v:0,p:1.04,r:1.27},dealer:{g:'m',v:0,p:.97,r:1.27},her:{g:'f',v:1,p:1.12,r:1.3},ai0:{g:'m',v:1,p:.92,r:1.32},ai1:{g:'f',v:2,p:1.22,r:1.3},ai2:{g:'m',v:2,p:.8,r:1.2},ai3:{g:'f',v:2,p:1.08,r:1.25},jk:{g:'f',v:1,p:1.32,r:1.7}};
+const VOX={ann:{g:'f',v:0,p:1.04,r:1.27},dealer:{g:'m',v:0,p:.97,r:1.27},her:{g:'f',v:1,p:1.12,r:1.3},ai0:{g:'m',v:1,p:.92,r:1.32},ai1:{g:'f',v:2,p:1.22,r:1.3},ai2:{g:'m',v:2,p:.8,r:1.2},ai3:{g:'f',v:2,p:1.08,r:1.25},jk:{g:'f',v:1,p:1.32,r:1.5}};
 let WV=null;function webVoices(){if(WV&&WV.length)return WV;try{WV=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){WV=[]}return WV}
 try{speechSynthesis.onvoiceschanged=()=>{WV=null}}catch(e){}
 function cleanTTS(t){return String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ').replace(/~+(?=\s*\S)/g,', ').replace(/~+/g,'').replace(/[.…]{2,}/g,', ').replace(/[♪♥❤★☆♡·•]/g,' ').replace(/[ㅋㅎ]{2,}/g,'').replace(/!{2,}/g,'!').replace(/,\s*([!?.])/g,'$1').replace(/\s+/g,' ').replace(/,$/,'').trim().replace(/[,\s]+$/,'')}
@@ -89,7 +89,7 @@ function speak(t,who='ann'){try{if(!AUDIO.st.sfx||!t)return;lastSay={t,w:who,at:
  if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';
  const vs=webVoices();if(vs.length){const male=v=>/male|남|injoon|jun|minho|hyunsu|bong/i.test(v.name)&&!/female|여/i.test(v.name);const pool=vs.filter(v=>o.g==='m'?male(v):!male(v));const list=(pool.length?pool:vs).slice().sort((x,y)=>(/natural|online|neural|google/i.test(y.name)?1:0)-(/natural|online|neural|google/i.test(x.name)?1:0));u.voice=list[o.v%list.length]||list[0];
   if(o.g==='m'&&!pool.length)u.pitch=Math.max(.5,o.p-.25)}
- u.rate=o.r;if(!u.pitch||u.pitch===1)u.pitch=o.p;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ u.rate=o.r;if(!u.pitch||u.pitch===1)u.pitch=o.p;u.volume=o.vol||1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function announce(t,sub='',cls=''){const e=document.createElement('div');e.className='ann '+cls;e.innerHTML=`<span class="t3 pop"><span class="ex">${t}</span><span class="fr">${t}</span></span>${sub?`<small>${sub}</small>`:''}`;document.body.appendChild(e);setTimeout(()=>e.remove(),cls.includes('small')?1300:2000)}
 function bigWin(amount,b){
  return new Promise(res=>{
@@ -760,8 +760,9 @@ function rollBase(){
  return o;
 }
 function admin(){
- const g=document.body.dataset.g,inGame=g!=='lobby'&&G;
- const fb=inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?({ladder:'사다리 보너스',wheelup:'업그레이드 휠',mini:'미니 슬롯'})[BM[G.id]]:FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
+ const g=document.body.dataset.g,inGame=g!=='lobby'&&G,inJK=document.body.classList.contains('jkon');
+ const JKF={win:'짱깸뽀 다음 판 승리',j7:'짱깸뽀 7배 당첨',j20:'짱깸뽀 20배 잭팟',fev:'짱깸뽀 피버 타임',lose:'짱깸뽀 다음 판 패배'};
+ const fb=inJK?Object.entries(JKF).map(([k,t])=>`<button class="sm" data-j="${k}" style="min-height:40px">${t.replace('짱깸뽀 ','')}</button>`).join(''):inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?({ladder:'사다리 보너스',wheelup:'업그레이드 휠',mini:'미니 슬롯'})[BM[G.id]]:FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
  pop.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">관리자 모드</h3>
  <p><b>코인</b> 현재 ${fmt(S.bal)}</p><div style="display:flex;gap:6px"><input id="adC" inputmode="numeric" placeholder="금액" style="flex:1;font-size:16px;border-radius:10px;border:0;padding:10px"><button class="sm" data-a="set">설정</button></div>
  <div class="btns" style="margin-top:6px"><button class="sm" data-a="p1">+100만</button><button class="sm" data-a="p10">+1000만</button><button class="sm" data-a="zero">0으로</button></div>
@@ -773,7 +774,8 @@ function admin(){
  let resetArm=0;
  pop.onclick=e=>{
   if(e.target.closest('.go')||!e.target.closest('.card')){pop.classList.remove('on');pop.onclick=null;return}
-  const f=e.target.closest('[data-f]'),a=e.target.closest('[data-a]');
+  const f=e.target.closest('[data-f]'),a=e.target.closest('[data-a]'),jf=e.target.closest('[data-j]');
+  if(jf){window.JK&&JK.force(jf.dataset.j);sfx.lvl();toast(jf.textContent+' 예약!',1000);pop.classList.remove('on');pop.onclick=null;return}
   if(f){const k=f.dataset.f;if(k==='mystery')window.__mystery=1;else force=k;sfx.lvl();toast(FORCE[k][0]+' 예약!',1000);pop.classList.remove('on');pop.onclick=null;return}
   if(!a)return;const t=a.dataset.a;
   if(t==='set'){const v=parseInt(($('adC').value||'').replace(/[^0-9]/g,''));if(v>=0){S.bal=v}}
@@ -826,7 +828,7 @@ addEventListener('resize',()=>{if(G&&!busy&&document.body.dataset.g!=='lobby'){s
 renderBal(false);renderLvl();renderBtns();renderCharge();renderJP();renderLW();
 
 /* ---------- 커스텀 게임용 API ---------- */
-const API={speechLeft:()=>Math.max(0,speakEnd-Date.now()),get gid(){return G&&G.id},save,renderBal,praise,loveTap,U,IMG,AUDIO,sleep,T,speak,announce,popup,cinematic,jpVal,pool,shake,heartRain,showerOn:on=>shower(on),get auto(){return auto},buySpin:cost=>{S.bal-=cost;STATS.bet(G.id,cost);renderBal(true);S.xp+=cost;buying=true;sfx.chaching();save();spin()},get S(){return S},save,toast,flash,burst,fmt,short,bet,buyFS,box,banner,renderBal,
+const API={jkLuck:()=>(S.luck||1)*tide(),secret:()=>secret(),speechLeft:()=>Math.max(0,speakEnd-Date.now()),get gid(){return G&&G.id},save,renderBal,praise,loveTap,U,IMG,AUDIO,sleep,T,speak,announce,popup,cinematic,jpVal,pool,shake,heartRain,showerOn:on=>shower(on),get auto(){return auto},buySpin:cost=>{S.bal-=cost;STATS.bet(G.id,cost);renderBal(true);S.xp+=cost;buying=true;sfx.chaching();save();spin()},get S(){return S},save,toast,flash,burst,fmt,short,bet,buyFS,box,banner,renderBal,
  get C(){return C},get free(){return !!fs},get fs(){return fs},get busy(){return busy},get reels(){return reels},spin:()=>spin(),sfx:(k,...a)=>AUDIO.sfx[k]&&AUDIO.sfx[k](...a),LAND};
 window.TL_API=API;
 /* ---------- 주인장 리모컨 (원격 선물·설정) ---------- */
@@ -864,7 +866,7 @@ async function remoteApply(it){
  }else if(it.t==='luck'){S.luck=Math.max(.5,Math.min(20,+it.val||1));save();
  }else if(it.t==='setbal'){S.bal=Math.max(0,Math.min(1e12,+it.val||0));save();renderBal(true);
   if(it.msg)await popup(`<div class="hb">💰</div><h3>잔액이 새로 설정됐어요</h3><div class="note">"${esc(it.msg)}"</div><div class="prize">${fmt(S.bal)}</div><button class="go">확인</button>`,{cls:'hcard'});
- }else if(it.t==='force'){if(it.val==='respin'){const P=GAMES.byId.panda;if(P)P.forceTrig=['L','U','P']}else if(it.val==='vault'){const V=GAMES.byId.vault;if(V)V.forceBurst=['g','p','r'][Math.floor(Math.random()*3)]}else if(FORCE[it.val])force=it.val;
+ }else if(it.t==='force'){if(/^jk/.test(it.val)){window.JK&&JK.force(it.val.slice(2))}else if(it.val==='respin'){const P=GAMES.byId.panda;if(P)P.forceTrig=['L','U','P']}else if(it.val==='vault'){const V=GAMES.byId.vault;if(V)V.forceBurst=['g','p','r'][Math.floor(Math.random()*3)]}else if(FORCE[it.val])force=it.val;
  }
 }
 setTimeout(remoteCheck,4000);setInterval(remoteCheck,90000);
@@ -875,7 +877,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.2'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.2.2'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 (async()=>{const L=window.LOVE||{};heartRain(46);
  await popup(`<div class="hb">💝</div><h3>${(L.welcome||'웰컴 자기야 오늘도 사랑해🥰')}</h3><div class="sig">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'wel'});
  AUDIO.init();[784,988,1175,1568].forEach((f,i)=>AUDIO.tone(f,.3,i*.12,'sine',.08));heartRain(24);})();
