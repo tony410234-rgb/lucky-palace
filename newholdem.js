@@ -481,7 +481,7 @@ function snap(){if(!MP||MP.role!=='host'||!MP.live)return;clearTimeout(snap.t);s
  const st={rz:RAISES,hd:HID?1:0,hid:handNo,pot,cur,minR,btn,turn:turnI,board:board.slice(),inHand,T:T.id,blind:$('nhblind').textContent,msg:MP.msg||null,need:MP.need||null,
   ps:P.map(p=>({n:p.i===0?myName():p.nm,a:p.i===0?myAv():p.ak,s:p.stack,b:p.bet||0,f:!!p.folded,al:!!p.allin,o:!!p.out,h:!!p.inh,sd:p.sdT||'',w:!!p.win,k:!!p.chk,
    c:(!p.hole||!p.hole.length||(p.folded&&p.i!==MP.G))?[]:(p.i===MP.G||p.shown)?p.hole.slice():p.hole.map(()=>-1)}))};
- nq('st',st)},25)}
+ nq('st',st)},50)}
 async function discardRemote(p,W){const n=++MP.needN;MP.need={s:p.i,n,d:1};snap();const t0=Date.now();
  while(true){await W(50);const ga=MP.m&&MP.m.ga;if(ga&&ga.n===n&&ga.a&&ga.a.dx!==undefined){MP.need=null;snap();return Math.max(0,Math.min(2,+ga.a.dx||0))}
   if(MP.gone||Date.now()-t0>25000){MP.need=null;snap();let bi=0,bs=-1;for(let x=0;x<3;x++){const sc=chen(p.hole.filter((_,j)=>j!==x));if(sc>bs){bs=sc;bi=x}}return bi}}}
@@ -569,7 +569,7 @@ function guestOn(path,m,gone){if(!MP||MP.role!=='guest')return;
  const ev=m.ev||{};const mx=Math.max(0,...Object.keys(ev).map(Number).filter(n=>n>0));
  for(let g=0;g<500;g++){if(ev[MP.evN+1]){MP.gapT=0;const e=ev[++MP.evN];try{gEv(e)}catch(x){console.error(x)}continue}
   if(mx>MP.evN){if(!MP.gapT)MP.gapT=Date.now();if(Date.now()-MP.gapT>500){MP.evN++;MP.gapT=0;continue}}break}
- if(m.st&&(path==='/'||path.startsWith('/st')))gRender(m.st)}
+ if(m.st&&(path==='/'||path.startsWith('/st'))){MP.pst=m.st;if(!MP.rq)MP.rq=requestAnimationFrame(()=>{if(!MP)return;MP.rq=0;gRender(MP.pst)})}}
 function gEv(e){const v=GV(e.s||0);const p=P[v];
  if(e.t==='act'){if(!p)return;const a=sEl(v).querySelector('.nhact');a.textContent=e.txt;a.className='nhact on '+(e.cls||'');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),1600);
   if(/콜|올인|레이즈|베팅|삥|따당|쿼터|하프|앤티/.test(e.txt))sfx2('chip',2);else if(e.txt==='체크')sfx('tick');else if(e.txt==='다이')sfx('fail')}
@@ -599,7 +599,7 @@ function gRender(st){
  paintPot();btn=GV(st.btn||0);placeDB();turnI=-1;P.forEach(p=>sEl(p.i).classList.toggle('turn',st.turn>=0&&p.i===GV(st.turn)));
  if(st.msg){if($('nhmsg').querySelector('b')?.textContent!==st.msg.t)msg(st.msg.t,st.msg.s)}else if(!$('nhmsg').textContent.startsWith('♥'))msg('');
  const me=ps[MP.G];if(me){MP.myStack=me.s||0;api().S.mpStack=MP.myStack;api().save()}
- setTimeout(myInfo,300);
+ {const p0=P[0],k=(p0.hole||[]).join()+'|'+board.join()+'|'+(p0.folded?1:0)+'|'+P.filter(q=>q.inh&&!q.folded).length;if(k!==MP.mik){MP.mik=k;clearTimeout(MP.mit);MP.mit=setTimeout(myInfo,250)}}
  const nd=st.need;
  if(nd&&nd.d&&nd.s===MP.G&&nd.n!==MP.ans){MP.ans=nd.n;setTimeout(()=>pickDiscard().then(i=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a:{dx:i}}).catch(()=>{})}),400)}
  else if(nd&&!nd.d&&nd.s===MP.G&&nd.n!==MP.ans&&!meWait){MP.ans=nd.n;decideMe().then(a=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a}).catch(()=>{})})}
