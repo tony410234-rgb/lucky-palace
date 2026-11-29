@@ -1403,7 +1403,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.5.1'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.5.2'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
@@ -1417,7 +1417,8 @@ const dayKey=()=>{const d=new Date(Date.now()+9*3600e3);return d.toISOString().s
 const escH=t=>String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
 (()=>{const s=document.createElement('style');s.textContent=`
 .mood{margin-top:8px;cursor:pointer}.mood .mrow{display:flex;gap:10px;align-items:center;margin-top:4px}.mood .mrow img{width:44px;height:44px;flex:none;animation:bob 2.4s ease-in-out infinite}
-.mood .mrow div{flex:1;min-width:0}.mood .mrow b{display:block;font-size:16px}.mood .mrow span{display:block;font-size:14px;word-break:break-all}
+.mood .mrow div{flex:1;min-width:0}.mood .mrow b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mood .mrow span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.35;word-break:break-all}.mood .more{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:2px}
+@media (orientation:landscape){.mood .mrow img{width:36px;height:36px}.mood .mrow b{font-size:14px}.mood .mrow span{font-size:12px;-webkit-line-clamp:2}}
 .mood .mask{display:block;text-align:center;padding:6px;border-radius:12px;background:#fff3;font-size:15px}
 .moodp .mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0}
 @media (orientation:portrait){.moodp .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1429,7 +1430,7 @@ const escH=t=>String(t||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&a
 function renderMood(){let el=$('mood');if(!el){el=document.createElement('div');el.className='love mood';el.id='mood';$('love').after(el);el.onclick=()=>{if(S.owner)return moodHistOwner();const m=S.mood;if(m&&m.day===dayKey())moodHist();else moodAsk(true)}}
  const m=S.mood,her=(window.LOVE||{}).her||'소현';
  if(S.owner){el.innerHTML=`<b>${her} 오늘의 기분</b><span class="mask">불러오는 중…</span>`;moodFetch();return}
- if(m&&m.day===dayKey()){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>`}
+ if(m&&m.day===dayKey()){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>${(m.t||'').length>30?'<i class="more">눌러서 전체 보기 ›</i>':''}`}
  else el.innerHTML=`<b>오늘의 기분</b><span class="mask">눌러서 오늘 기분 알려주기 💕</span>`}
 async function moodAsk(manual){
  if(S.owner){if(manual)toast('주인장 폰이에요 · 소현이 기분만 볼 수 있어요',1800);return}
@@ -1452,7 +1453,7 @@ async function moodSync(){try{if(S.owner||!window.NET||!NET.ok()||NET.mock)retur
 for(const m of (S.moods||[])){if(m.sync)continue;try{await NET.req('PUT','mood/'+m.day,{day:m.day,k:m.k,t:m.t||'',time:m.time||'',at:Date.now()});m.sync=1;if(S.mood&&S.mood.day===m.day)S.mood.sync=1;ch=true}catch(e){break}}if(ch)save()}catch(e){}}
 /* 주인장 폰: 소현이 기분을 Firebase에서 불러와 보여주기 */
 async function moodFetch(){if(!S.owner||!window.NET||!NET.ok())return;try{const m=await NET.req('GET','mood/'+dayKey());const el=$('mood');if(!el)return;const her=(window.LOVE||{}).her||'소현';
- if(m&&m.k){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>${her} 오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>`}
+ if(m&&m.k){const M=MOODS.find(x=>x.k===m.k)||MOODS[0];el.innerHTML=`<b>${her} 오늘의 기분 <em>${m.time||''}</em></b><div class="mrow"><img src="${U(moodSVG(M))}" alt=""><div><b>${her}${((her.charCodeAt(her.length-1)-0xAC00)%28)?'이는':'는'} 오늘 ${M.n}</b><span>${m.t?'“'+escH(m.t)+'”':''}</span></div></div>${(m.t||'').length>30?'<i class="more">눌러서 전체 보기 ›</i>':''}`}
  else el.innerHTML=`<b>${her} 오늘의 기분</b><span class="mask">아직 오늘 기분을 안 남겼어요</span>`}catch(e){const el=$('mood');if(el)el.innerHTML=`<b>오늘의 기분</b><span class="mask">불러오지 못했어요 (인터넷 확인)</span>`}}
 async function moodHistOwner(){try{const d=await NET.req('GET','mood')||{};const L=Object.keys(d).sort().reverse().slice(0,60).map(k=>d[k]);S.moods=L.reverse().map(m=>({...m,sync:1}))}catch(e){}moodHist()}
 function moodHist(){const L=(S.moods||[]).slice().reverse();
