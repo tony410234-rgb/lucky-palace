@@ -514,7 +514,7 @@ async function spin(){
  if(o.jpw){await sleep(500);mascot('big');fx+=await jpWheelUI(o.jpw,b)}
  if(o.pick){await sleep(500);mascot('big');fx+=await pickBonus(b,{tier:o.pick.tier,emoji:o.pick.emoji||'🦪',jp:true,title:o.pick.title||'PEARL JACKPOT!'})}
  if(o.cash){fx+=o.cash}
- if(!free&&o.bonus){await sleep(500);mascot('big');fx+=o.bonus==='ladder'?await ladderBonus(b):o.bonus==='mini'?await miniSlot(b):await wheelUp(b)}
+ if(!free&&o.bonus){await sleep(500);mascot('big');fx+=await runBonus(o.bonus,b)}
  if(!free&&o.heart){await sleep(400);fx+=await heartBonus(b)}
  if(!free&&(Math.random()<1/400||window.__mystery)){window.__mystery=0;await sleep(400);fx+=await pickBonus(b)}
  if(fx>0){
@@ -529,14 +529,14 @@ async function spin(){
   if(free){fs.left+=o.fsAward;sfx.scat();announce(`+${o.fsAward} FREE GAMES!`,'추가 프리 게임');speak('프리게임이 더 생겼어요!');praise(1500);banner();await sleep(1500)}
   else{
    await cinematic(o.fsAward,superNext?{line:'SUPER FREE GAMES'}:{});
-   STATS.ev('fs',G.id);fs={left:o.fsAward,total:0,bet:b,n:0,st:G.fsInit(o.fsAward,superNext)};superNext=false;document.body.classList.add('fs');AUDIO.setIntense(true);banner();
+   STATS.ev('fs',G.id);const fc=G.custom?{n:o.fsAward,m:1}:await fsChoose(o.fsAward);fs={left:fc.n,total:0,bet:b,n:0,mult:fc.m,st:G.fsInit(o.fsAward,superNext)};superNext=false;document.body.classList.add('fs');AUDIO.setIntense(true);banner();
   }
  }
  // level
  while(S.xp>=need()){S.xp-=need();S.lvl++;const bonus=10000*S.lvl;S.bal+=bonus;sfx.lvl();renderBal(true);await popup(`<h3>LEVEL UP!</h3><p>${HER}님 레벨 ${S.lvl} 달성 💕</p><div class="num" style="font-size:32px;color:#fff">+${fmt(bonus)}</div><button class="go">받기</button>`,{autoMs:auto?1800:0})}
  renderLvl();
  if(fs&&fs.left<=0&&free){
-  await sleep(600);const t=fs.total,fb=fs.bet,fn=fs.n;fs=null;document.body.classList.remove('fs');AUDIO.setIntense(false);
+  await sleep(600);const fm=fs.mult||1;if(fm>1)await fsMultFx(fm,fs.total);const t=fs.total*fm,fb=fs.bet,fn=fs.n;fs=null;document.body.classList.remove('fs');AUDIO.setIntense(false);
   speak('프리게임 끝! 수고했어요~');shower(true);sfx.pile();
   await popup(`<div class="fsend"><div>${T3('FREE\u00A0GAMES')}</div><div>${T3('COMPLETE').replace(/t3 pop/,'t3 t3s pop')}</div><p>${fn}번의 프리 스핀으로 모은 금액</p><div class="num big fsn" id="fsn">0</div><button class="go">받기</button></div>`,{autoMs:auto?3200:0,cls:'fsendc',onShow:()=>{const el=$('fsn'),t0=performance.now();const st=k=>{const p=Math.min(1,(k-t0)/1400);el.textContent=fmt(t*p*p*(3-2*p));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}});
   shower(false);
@@ -551,7 +551,7 @@ async function spin(){
 }
 function showWinsT(wins){box.classList.add('dim');wins.forEach(w=>w.cells.forEach(([c,r])=>tEls[c][r]?.classList.add('hit')))}
 function spinBtnIdle(){$('spin').classList.remove('stop');$('spin').querySelector('.spt').textContent='SPIN'}
-function banner(){if(!fs)return;const ex=G.id==='egypt'?' · x3':G.id==='piggy'?` · 코인 x${fs.st.lvl} · 🐷${fs.st.pigs}`:G.id==='olympus'?` · 누적 x${fs.st.mult}${fs.st.sup?' · SUPER':''}`:G.id==='love'&&G.COURSE?` · 💕 ${G.COURSE[fs.st.step][0]} x${fs.st.mult}`:G.id==='buffalo'?` · 황금🦬 ${fs.st.golds}/4${fs.st.upg.length?` · 변신 ${fs.st.upg.length}`:''}`:'';$('banner').textContent=`FREE SPINS ${fs.n} / ${fs.n+fs.left}${ex}`}
+function banner(){if(!fs)return;const ex=G.id==='egypt'?' · x3':G.id==='piggy'?` · 코인 x${fs.st.lvl} · 🐷${fs.st.pigs}`:G.id==='olympus'?` · 누적 x${fs.st.mult}${fs.st.sup?' · SUPER':''}`:G.id==='love'&&G.COURSE?` · 💕 ${G.COURSE[fs.st.step][0]} x${fs.st.mult}`:G.id==='buffalo'?` · 황금🦬 ${fs.st.golds}/4${fs.st.upg.length?` · 변신 ${fs.st.upg.length}`:''}`:'';$('banner').textContent=`FREE SPINS ${fs.n} / ${fs.n+fs.left}${ex}${fs.mult>1?` · 전체 ×${fs.mult}`:''}`}
 function showScreenHint(){if(S.bal<BETS[0])toast('로비에서 무료충전!',1500)}
 
 /* ---------- double up ---------- */
@@ -735,12 +735,316 @@ async function heartBonus(b){
  await popup(`<div class="hb" style="font-size:56px;font-family:${GAMES.EF}">💖💖💖</div><h3>${L.her||'소현'} 하트 보너스!</h3><div class="note">"${notes[Math.floor(Math.random()*notes.length)]}"</div><div class="prize">+${fmt(v)}</div><div class="sig" style="color:#fff">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">고마워 자기야 💕</button>`,{cls:'hcard',autoMs:auto?3000:0});
  return v;
 }
+/* ---------- 게임별 전용 보너스 (v5.3) ---------- */
+const B2CSS=`
+.bx h3{margin:2px 0 6px}.bx .prize{margin:6px 0 2px}.bx p{margin:4px 0}
+.bxrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bxbtn{border:0;border-radius:14px;padding:12px 18px;font:400 18px 'Black Han Sans',Jua,sans-serif;color:#fff;background:linear-gradient(#ff5a8a,#c0205a);box-shadow:0 5px 0 #6a0028;min-width:120px}
+.bxbtn.g{background:linear-gradient(#3ad06a,#1a8a3a);box-shadow:0 5px 0 #0a4a1a}.bxbtn.y{background:linear-gradient(#ffe36a,#e0a010);color:#4a2a00;box-shadow:0 5px 0 #7a5000}
+.bxbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #0008}.bxbtn:disabled{filter:grayscale(1) brightness(.6)}
+.bxlife{font:400 16px Jua,sans-serif;color:#fff}.bxlife b{color:#ff6a9a;font-size:20px;letter-spacing:2px}
+.bxpop{animation:bxp .45s cubic-bezier(.2,1.8,.4,1)}@keyframes bxp{0%{transform:scale(.2)}}
+.bxdim{opacity:.4;filter:grayscale(.6)}
+.bxv{font:900 clamp(16px,4.6vmin,26px) Arial;color:#ffe36a;text-shadow:0 2px 0 #000,0 0 8px #ff8a00}
+/* 풍선 */
+.bal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(520px,100%);margin:0 auto}
+@media (orientation:landscape){.bal{grid-template-columns:repeat(8,minmax(0,1fr));width:100%}}
+.bal button{background:none;border:0;padding:0;aspect-ratio:.8;position:relative;display:grid;place-items:center}
+.bal button svg{width:100%;height:100%;animation:bxsw 2s ease-in-out infinite alternate}.bal button:nth-child(3n) svg{animation-delay:-.7s}.bal button:nth-child(4n) svg{animation-delay:-1.3s}
+@keyframes bxsw{to{transform:translateY(-6%) rotate(4deg)}}
+.bal button.op svg{display:none}.bal button.op{animation:bxp .4s cubic-bezier(.2,1.8,.4,1)}
+/* 금고 */
+.safe{position:relative;width:min(44vmin,260px);aspect-ratio:1;margin:0 auto}.safe svg{width:100%;height:100%}
+.sladder{display:flex;gap:4px;justify-content:center;margin:4px 0}.sladder i{font:900 12px Arial;font-style:normal;padding:3px 7px;border-radius:8px;background:#0006;color:#aaa;border:1px solid #fff3}.sladder i.on{background:linear-gradient(#fff6c0,#ffb000);color:#3a1a00}.sladder i.nx{border-color:#ffd34d;color:#fff;animation:jkblink2 .5s steps(1) infinite}@keyframes jkblink2{50%{opacity:.35}}
+/* 두꺼비 탭 */
+.tapz{position:relative;width:min(46vmin,270px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(#ffe36a55,#0000 70%);touch-action:manipulation}
+.tapz img{width:100%;height:100%;transition:transform .05s}.tapz.hit img{transform:scale(.9)}
+.tbar{height:12px;border-radius:8px;background:#0006;overflow:hidden;width:min(420px,80vw);margin:4px auto}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#3ad06a,#ffd34d,#ff3a5a);width:100%}
+.tfly{position:fixed;width:30px;height:30px;pointer-events:none;z-index:40}
+/* 번개 */
+.sky{position:relative;height:min(30vmin,170px);width:min(600px,86vw);margin:0 auto;border-radius:16px;background:linear-gradient(#1a1440,#3a2a7a 60%,#6a4ab0);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:8px}
+.orb{width:min(15vmin,80px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:900 clamp(15px,4.4vmin,24px) Arial;color:#fff;text-shadow:0 2px 0 #000;background:radial-gradient(circle at 35% 30%,#fff,#7ad8ff 30%,#3a6aff 70%,#1a2a8a);box-shadow:0 0 18px #7ad8ff;animation:bxp .5s cubic-bezier(.2,1.8,.4,1)}
+.orb.s{background:radial-gradient(circle at 35% 30%,#fff,#ffe36a 30%,#ff8a00 70%,#8a3a00);box-shadow:0 0 24px #ffd34d}
+.bolt{position:absolute;top:0;width:8px;height:100%;background:linear-gradient(#fff,#bfe8ff);filter:drop-shadow(0 0 10px #7ad8ff);clip-path:polygon(40% 0,100% 0,60% 40%,100% 40%,20% 100%,45% 55%,0 55%);animation:bxbolt .35s ease-out forwards}@keyframes bxbolt{from{opacity:1}to{opacity:0}}
+/* 문 */
+.doors{display:flex;gap:10px;justify-content:center;margin:6px 0}.doors button{width:min(22vmin,120px);aspect-ratio:.7;border:4px solid #8a5a10;border-radius:40% 40% 6px 6px/22% 22% 6px 6px;background:linear-gradient(#e0b050,#a06a10);box-shadow:inset 0 0 0 6px #c88a20,0 6px 0 #4a2a00;font:400 16px 'Black Han Sans',sans-serif;color:#4a2a00;position:relative;overflow:hidden}
+.doors button::after{content:'';position:absolute;right:16%;top:52%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffe36a;box-shadow:0 0 6px #fff}
+.doors button.open{background:radial-gradient(#ffe36a,#a06a10);animation:bxp .4s}.doors button.mum{background:radial-gradient(#6a5a4a,#2a1a10)}.doors button img{width:80%}
+.pyr{display:flex;flex-direction:column-reverse;gap:3px;align-items:center;margin:4px 0}.pyr i{font:900 12px Arial;font-style:normal;padding:2px 10px;border-radius:6px;background:#0006;color:#c8a060}.pyr i.on{background:linear-gradient(#fff6c0,#ffb000);color:#3a1a00}.pyr i.nx{color:#fff;outline:2px solid #ffd34d}
+/* 낚시 */
+.pond{position:relative;height:min(34vmin,190px);width:min(600px,86vw);margin:0 auto;border-radius:16px;background:linear-gradient(#7ad0ff 0 30%,#2a8ad0 30%,#0a3a7a);overflow:hidden}
+.bob{position:absolute;left:50%;top:34%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:linear-gradient(#ff3a4a 50%,#fff 50%);border:3px solid #222;animation:bxbob 1s ease-in-out infinite}@keyframes bxbob{50%{transform:translateY(6px)}}
+.bob.bite{animation:bxbite .12s linear infinite}@keyframes bxbite{50%{transform:translateY(16px)}}
+.bang{position:absolute;left:50%;top:6%;transform:translateX(-50%);font:900 46px Arial;color:#ff2a3a;text-shadow:0 3px 0 #fff;display:none}.bang.on{display:block;animation:bxp .2s}
+.catch{position:absolute;inset:0;display:grid;place-items:center}.catch img{width:30%;animation:bxjump .7s cubic-bezier(.2,1.6,.4,1)}@keyframes bxjump{0%{transform:translateY(120%) rotate(-40deg)}}
+/* 보드 */
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:100%;margin:0 auto}
+.board div{aspect-ratio:1.15;border-radius:10px;background:linear-gradient(#ffe7b0,#e8b060);border:2px solid #8a5010;display:grid;place-items:center;font:900 clamp(11px,3vmin,16px) Arial;color:#6a3a00;position:relative}
+.board div.sp{background:linear-gradient(#ffb0d8,#ff6aa8);color:#fff}.board div.tr{background:linear-gradient(#8a8a9a,#4a4a5a);color:#fff}.board div.tg{background:linear-gradient(#ffe36a,#ff8a00);color:#5a1a00}
+.board div img.tk{position:absolute;width:70%;top:-30%;filter:drop-shadow(0 4px 3px #0008);animation:bxp .25s}
+.board div.land{box-shadow:0 0 0 3px #fff,0 0 16px #ffd34d}
+.dice{width:min(16vmin,80px);aspect-ratio:1;border-radius:16%;background:#fff;border:3px solid #333;display:inline-grid;place-items:center;font:900 clamp(26px,8vmin,44px) Arial;color:#c0102a;box-shadow:0 5px 0 #888}
+.dice.roll{animation:bxroll .1s linear infinite}@keyframes bxroll{50%{transform:rotate(15deg) scale(.92)}}
+/* 레이스 */
+.track{width:100%;margin:0 auto;border-radius:12px;background:repeating-linear-gradient(90deg,#c8a060 0 40px,#b89050 40px 80px);padding:4px;position:relative}
+.lane{position:relative;height:min(9vmin,48px);border-bottom:2px dashed #fff6}.lane:last-child{border:0}
+.lane img{position:absolute;left:0;height:100%;transform:scaleX(-1)}.lane b{position:absolute;right:4px;top:50%;transform:translateY(-50%);font:900 12px Arial;color:#fff;text-shadow:0 1px 0 #000}
+.lane.me{background:#ffffff22}.fin{position:absolute;right:8%;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#000 0 6px,#fff 6px 12px)}
+.runners{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:6px auto}.runners button{border:2px solid #fff6;border-radius:12px;background:#0006;color:#fff;font:400 13px Jua,sans-serif;padding:4px}.runners button img{width:60%;display:block;margin:0 auto}.runners button b{display:block;font:900 15px Arial;color:#ffe36a}
+/* 알 */
+.eggs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;width:100%;margin:0 auto}
+@media (orientation:portrait){.eggs{grid-template-columns:repeat(3,minmax(0,1fr));width:min(340px,80vw)}}
+.eggs button{background:none;border:0;padding:0;aspect-ratio:.8;display:grid;place-items:center;position:relative}.eggs button svg{width:100%;height:100%}
+.eggs button.sh svg{animation:bxshk .25s}@keyframes bxshk{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+/* 쌓기 */
+.stk{position:relative;width:min(300px,60vw);height:min(52vmin,300px);margin:0 auto;border-radius:12px;background:linear-gradient(#bfe8c0,#6ab06a);overflow:hidden;touch-action:manipulation}
+.stk i{position:absolute;height:9%;border-radius:6px;background:linear-gradient(#9ae05a,#4a9a2a);border:2px solid #2a6a1a;box-shadow:inset 0 3px 0 #fff6}
+.stk i.cur{background:linear-gradient(#ffe36a,#e0a010);border-color:#8a5a00}.stk i.fall{transition:transform .6s ease-in,opacity .6s;transform:translateY(300%) rotate(25deg);opacity:0}
+.stk .pf{position:absolute;left:50%;transform:translateX(-50%);font:900 18px Arial;color:#fff;text-shadow:0 2px 0 #000;animation:bxp .4s}
+/* 돼지 */
+.pigs{display:flex;gap:10px;justify-content:center;align-items:flex-end}.pigs button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;color:#fff;font:400 13px Jua,sans-serif}
+.pigs button svg{display:block}.pigs button.sh svg{animation:bxshk .2s}.pigs button small{color:#ffe36a}
+`;
+(()=>{const s=document.createElement('style');s.textContent=B2CSS;document.head.appendChild(s)})();
+const bIC=(k,cls='')=>ICONS[k]?`<img class="${cls}" src="${IURL(k)}" alt="" draggable="false">`:k;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function bx(title,html){pop.innerHTML=`<div class="card bcard bx"><h3>${title}</h3>${html}</div>`;pop.classList.add('on');pop.onclick=null}
+function bTot(v,b){const e=$('bxt');if(!e)return;e.textContent=fmt(v*b);e.animate([{transform:'scale(1.25)',color:'#fff'},{transform:'scale(1)'}],{duration:350})}
+async function bEnd(v,b,msg){const m=$('bxm');if(m)m.innerHTML=`<b style="font-size:24px;color:#ffd34d">${msg||'총'} ${fmt(v*b)}</b>`;if(v>=15){sfx.jp();burst(Math.min(150,v*3));flash()}else sfx.chaching();await sleep(1900);pop.classList.remove('on');if(!fs)AUDIO.setIntense(false);return Math.round(v*b)}
+const tapWait=el=>new Promise(r=>{const h=e=>{el.removeEventListener('click',h);r(e)};el.addEventListener('click',h)});
+const bIntro=(big,line,sub,btn='GO')=>{AUDIO.setIntense(true);sfx.jp();flash();return cinematic(0,{big,line,sub,btn})};
+
+/* 1. 스위트 러브 · 하트 풍선 터뜨리기 */
+const BALC=['#ff6aa8','#ff8ad0','#c58aff','#ff5a7a','#ffa0c8','#ff7ab8'];
+const balSVG=c=>`<svg viewBox="0 0 60 80"><path d="M30 62C12 48 4 36 4 24 4 13 12 6 21 6c4 0 7 2 9 5 2-3 5-5 9-5 9 0 17 7 17 18 0 12-8 24-26 38z" fill="${c}" stroke="#fff" stroke-width="2"/><path d="M14 18q3-6 9-6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M27 63l3 4 3-4z" fill="${c}"/><path d="M30 67q-4 6 0 12" stroke="#fff" stroke-width="1.5" fill="none"/></svg>`;
+async function bBalloon(b){
+ await bIntro('POP','BALLOON BONUS','<b>하트 풍선 터뜨리기</b><br>풍선을 터뜨려 상금을 모아요 · <b>×2 풍선</b>은 모은 상금 두 배!<br>깨진 하트 💔 2개가 나오면 끝');
+ const items=shuf([1,1,1,2,2,3,3,4,5,8,15].map(v=>({v})).concat([{x2:1},{bk:1},{bk:1},{bk:1},{v:1}]));
+ let tot=0,life=2;
+ bx('하트 풍선 터뜨리기',`<div class="bxlife">남은 하트 <b id="bxl">💖💖</b></div><div class="bal" id="bal">${items.map((_,i)=>`<button data-i="${i}">${balSVG(BALC[i%BALC.length])}</button>`).join('')}</div><div class="prize" id="bxt">0</div><p id="bxm">풍선을 눌러 터뜨려요!</p>`);
+ const g=$('bal');
+ await new Promise(res=>{g.onclick=e=>{const btn=e.target.closest('button');if(!btn||btn.classList.contains('op')||life<=0)return;const it=items[+btn.dataset.i];btn.classList.add('op');
+  sfx.pop();buzz(20);
+  if(it.bk){life--;btn.innerHTML=bIC('💔');AUDIO.sfx.fail();shake();$('bxl').textContent='💖'.repeat(life)+'🖤'.repeat(2-life);$('bxm').textContent=life?'앗 깨진 하트! 한 번 더 깨지면 끝':'하트가 다 깨졌어요!';if(!life){g.onclick=null;res()}}
+  else if(it.x2){tot*=2;btn.innerHTML='<span class="bxv" style="font-size:30px">×2</span>';sfx.fan();flash();burst(30);$('bxm').textContent='두 배!!';speak('두 배!','ann')}
+  else{tot+=it.v;btn.innerHTML=`<span class="bxv">${it.v}배</span>`;sfx.reveal(Math.min(5,it.v));if(it.v>=8){burst(25);sfx.jjr&&AUDIO.sfx.jjr()}}
+  bTot(tot,b)}});
+ [...g.children].forEach((x,i)=>{if(!x.classList.contains('op')){const it=items[i];x.classList.add('op','bxdim');x.innerHTML=it.bk?bIC('💔'):it.x2?'<span class="bxv">×2</span>':`<span class="bxv">${it.v}</span>`}});
+ return bEnd(Math.max(1,tot),b);
+}
+
+/* 2. 머니 볼트 · 금고 다이얼 털기 (타이밍) */
+async function bSafe(b){
+ await bIntro('CRACK','SAFE CRACK BONUS','<b>금고 다이얼 털기</b><br>바늘이 <b>초록 칸</b>에 올 때 멈춰! 성공할수록 상금 두 배<br>실패하면 절반 · 언제든 받고 끝낼 수 있어요');
+ const PZ=[10,20,40,80,160,300],SP=[200,250,300,350,410,470],ZW=[80,64,52,42,34,28];let st=0,prize=0,ang=0,raf=0,z0=0;
+ const lad=()=>PZ.map((p,i)=>`<i class="${i<st?'on':i===st?'nx':''}">${p}배</i>`).join('');
+ const dial=()=>{const r=44,a0=(z0-90)*Math.PI/180,a1=(z0+ZW[st]-90)*Math.PI/180,x0=50+r*Math.cos(a0),y0=50+r*Math.sin(a0),x1=50+r*Math.cos(a1),y1=50+r*Math.sin(a1);
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#3a3a44" stroke="#c8c8d0" stroke-width="3"/><circle cx="50" cy="50" r="44" fill="#1a1a22"/>${Array.from({length:36},(_,i)=>{const a=i*10*Math.PI/180;return `<line x1="${50+40*Math.sin(a)}" y1="${50-40*Math.cos(a)}" x2="${50+44*Math.sin(a)}" y2="${50-44*Math.cos(a)}" stroke="#888" stroke-width="${i%3?1:2}"/>`}).join('')}
+  <path d="M50 50L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z" fill="#3ad06a" opacity=".85"/><circle cx="50" cy="50" r="18" fill="#c8c8d0" stroke="#666" stroke-width="2"/><text x="50" y="55" text-anchor="middle" font-size="12" font-weight="900" font-family="Arial" fill="#333">TL</text>
+  <g id="ndl"><path d="M50 8L53 50L47 50Z" fill="#ff3a4a" stroke="#fff" stroke-width="1"/></g></svg>`};
+ const newZone=()=>{z0=60+Math.random()*240;$('sdial').innerHTML=dial();$('slad').innerHTML=lad()};
+ bx('금고 다이얼 털기',`<div class="sladder" id="slad"></div><div class="safe" id="sdial"></div><div class="prize" id="bxt">0</div><p id="bxm">바늘이 초록 칸에 오면 멈춰!</p><div class="bxrow"><button class="bxbtn" id="sstop">멈춰!</button><button class="bxbtn g" id="stake" disabled>받고 끝내기</button></div>`);
+ newZone();let last=performance.now();
+ const spin=t=>{ang=(ang+SP[st]*(t-last)/1000)%360;last=t;const n=$('ndl');if(n)n.setAttribute('transform',`rotate(${ang} 50 50)`);raf=requestAnimationFrame(spin)};raf=requestAnimationFrame(spin);
+ const tick=setInterval(()=>sfx.tick&&AUDIO.sfx.tick(),140);
+ for(;;){const c=await new Promise(r=>{$('sstop').onclick=()=>r('stop');$('stake').onclick=()=>r('take')});
+  if(c==='take')break;
+  const a=ang,hit=((a-z0+360)%360)<=ZW[st];cancelAnimationFrame(raf);sfx.drum(.5);await sleep(350);
+  if(hit){prize=PZ[st];st++;sfx.ding&&AUDIO.sfx.ding();AUDIO.sfx.step(st);burst(15+st*8);bTot(prize,b);
+   if(st>=PZ.length){$('bxm').textContent='금고 완전 털기 성공!!';sfx.jp();flash();break}
+   $('bxm').textContent=`딸깍! 성공 · 다음은 ${PZ[st]}배 (더 빨라져요)`;$('stake').disabled=false;newZone()}
+  else{prize=st?Math.floor(prize/2):2;AUDIO.sfx.fail();shake();buzz(150);$('bxm').textContent=`삐-익! 경보 울림… ${st?'상금 절반':'위로금'}`;bTot(prize,b);await sleep(900);break}
+  last=performance.now();raf=requestAnimationFrame(spin)}
+ cancelAnimationFrame(raf);clearInterval(tick);$('sstop').disabled=$('stake').disabled=true;
+ return bEnd(prize,b);
+}
+
+/* 3. 황금 두꺼비 · 두꺼비 탭탭 (6초 연타) */
+async function bTap(b){
+ await bIntro('TAP!','TAP FRENZY BONUS','<b>두꺼비 탭탭</b><br>6초 동안 두꺼비를 최대한 많이 눌러요!<br>15번·30번 넘으면 코인이 더 커지고, 가끔 황금 탭 +5배');
+ let taps=0,tot=0,on=false;const per=()=>taps>=30?.6:taps>=15?.45:.3;
+ bx('두꺼비 탭탭!',`<div class="tbar"><i id="ttm"></i></div><div class="tapz" id="tapz"><img src="${U(CHARS.toad)}" alt=""></div><div class="prize" id="bxt">0</div><p id="bxm">시작하려면 두꺼비를 눌러요!</p>`);
+ const z=$('tapz'),MU=IURL('🪙');
+ await new Promise(res=>{z.onpointerdown=e=>{e.preventDefault();if(!on){on=true;const t0=performance.now();const tm=()=>{const p=Math.min(1,(performance.now()-t0)/6000);$('ttm').style.width=(100-p*100)+'%';if(p<1)requestAnimationFrame(tm);else{on=false;z.onpointerdown=null;res()}};requestAnimationFrame(tm)}
+  if(!on)return;taps++;let add=per();if(Math.random()<.05){add+=5;sfx.fan();burst(20);$('bxm').innerHTML='<b style="color:#ffd34d">황금 탭! +5배</b>'}else $('bxm').textContent=`${taps}번! ${taps>=30?'🔥 최고 속도 x2':taps>=15?'빠르다! x1.5':''}`;
+  tot+=add;bTot(tot,b);z.classList.add('hit');setTimeout(()=>z.classList.remove('hit'),60);AUDIO.tone(800+Math.min(taps,40)*25,.04,0,'square',.04);if(taps%3===0)AUDIO.sfx.clink(1,0,.04);buzz(8);
+  const f=document.createElement('img');f.className='tfly';f.src=MU;const r=z.getBoundingClientRect();f.style.left=(r.left+r.width/2-15)+'px';f.style.top=(r.top+r.height*.4)+'px';document.body.appendChild(f);
+  f.animate([{transform:'translate(0,0)'},{transform:`translate(${(Math.random()-.5)*220}px,${-80-Math.random()*120}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:600,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>f.remove()}});
+ return bEnd(Math.max(2,tot),b,`${taps}번 탭!`);
+}
+
+/* 4. 올림푸스 · 번개 오브 */
+const ORBW=[[1,25],[2,25],[3,20],[4,12],[6,9],[10,6],[25,2.5],[60,.5]];
+async function bOrb(b){
+ await bIntro('ZEUS','LIGHTNING ORB BONUS','<b>제우스의 번개 오브</b><br>번개를 5번 내려쳐 배수 구슬을 모아요<br>가끔 <b>SUPER ZEUS</b>가 내려와 모은 상금 두 배!');
+ let tot=0;
+ bx('제우스의 번개 오브',`<div class="sky" id="sky"></div><div class="prize" id="bxt">0</div><p id="bxm">남은 번개 5번</p><div class="bxrow"><button class="bxbtn y" id="zap">⚡ 번개!</button></div>`);
+ for(let i=0;i<5;i++){await tapWait($('zap'));$('zap').disabled=true;const sky=$('sky');
+  const bo=document.createElement('i');bo.className='bolt';bo.style.left=(10+Math.random()*80)+'%';sky.appendChild(bo);setTimeout(()=>bo.remove(),400);flash();AUDIO.voice('zap');shake();buzz(40);await sleep(300);
+  const sup=Math.random()<.08;const v=wpick(ORBW);const o=document.createElement('div');o.className='orb'+(sup?' s':'');o.textContent=sup?'×2':v+'배';sky.appendChild(o);
+  if(sup){tot*=2;sfx.jp();burst(40);$('bxm').innerHTML='<b style="color:#ffd34d">SUPER ZEUS! 상금 두 배!</b>';speak('슈퍼 제우스!','ann')}else{tot+=v;sfx.reveal(Math.min(5,v>=10?5:v));if(v>=10){sfx.fan();burst(30)}$('bxm').textContent=`남은 번개 ${4-i}번`}
+  bTot(tot,b);await sleep(450);$('zap').disabled=false}
+ $('zap').disabled=true;return bEnd(tot,b);
+}
+
+/* 5. 이집트 · 피라미드 문 고르기 */
+async function bDoor(b){
+ await bIntro('DOORS','PYRAMID BONUS','<b>피라미드 탐험</b><br>층마다 문 3개 중 하나! 보물이면 위로, 미라면 상금 절반<br>꼭대기 200배 · 언제든 받고 끝내기');
+ const PZ=[8,16,35,80,200],MUM=[1,1,1,1,2];let fl=0,prize=0;
+ const pyr=()=>PZ.map((p,i)=>`<i class="${i<fl?'on':i===fl?'nx':''}">${i+1}층 · ${p}배</i>`).join('');
+ const draw=m=>{bx('피라미드 탐험',`<div class="pyr">${pyr()}</div><div class="doors" id="drs">${[0,1,2].map(i=>`<button data-i="${i}"></button>`).join('')}</div><div class="prize" id="bxt">${fmt(prize*b)}</div><p id="bxm">${m}</p><div class="bxrow"><button class="bxbtn g" id="dtake" ${fl?'':'disabled'}>받고 끝내기</button></div>`)};
+ draw('문을 하나 골라요! (미라 '+MUM[0]+'개)');
+ for(;;){const c=await new Promise(r=>{$('drs').onclick=e=>{const x=e.target.closest('button');if(x)r(+x.dataset.i)};$('dtake').onclick=()=>r('t')});
+  if(c==='t')break;const bad=shuf([0,1,2]).slice(0,MUM[fl]),btns=[...$('drs').children];$('drs').onclick=null;sfx.drum(.6);await sleep(550);
+  btns.forEach((x,i)=>{x.classList.add(bad.includes(i)?'mum':'open');x.innerHTML=bIC(bad.includes(i)?'⚱️':'💎');if(i!==c)x.classList.add('bxdim')});
+  if(bad.includes(c)){prize=Math.max(1,Math.floor(prize/2));AUDIO.sfx.fail();shake();buzz(150);bTot(prize,b);$('bxm').textContent='미라다!! 상금 절반…';await sleep(1200);break}
+  prize=PZ[fl];fl++;AUDIO.sfx.step(fl);burst(10+fl*10);bTot(prize,b);
+  if(fl>=PZ.length){sfx.jp();flash();$('bxm').textContent='피라미드 정복!!';await sleep(900);break}
+  await sleep(900);draw(`${fl}층 통과! 다음 ${PZ[fl]}배 · 미라 ${MUM[fl]}개`)}
+ return bEnd(prize,b);
+}
+
+/* 6. 딥씨 · 보물 낚시 (반응 속도) */
+const FISH=[[1,'🐟',35],[3,'🐠',28],[5,'🐢',17],[10,'🦀',10],[20,'🐚',7],[50,'🦪',3]];
+async function bFish(b){
+ await bIntro('FISH','TREASURE FISHING','<b>보물 낚시</b><br>찌가 흔들리고 <b>!</b>가 뜨면 바로 눌러요!<br>5번 던져요 · 너무 빨리 누르면 놓쳐요');
+ let tot=0;
+ bx('보물 낚시',`<div class="pond" id="pond"><div class="bang" id="bang">!</div><div class="bob" id="bob"></div></div><div class="prize" id="bxt">0</div><p id="bxm">남은 낚시 5번</p><div class="bxrow"><button class="bxbtn" id="reel">낚아채기!</button></div>`);
+ for(let i=0;i<5;i++){const bob=$('bob'),bang=$('bang'),pond=$('pond');pond.querySelectorAll('.catch').forEach(x=>x.remove());bob.style.display='';$('bxm').textContent=`기다려요… (남은 ${5-i}번)`;
+  let state='wait',t0=0;const wait=1000+Math.random()*2400;
+  const r=await new Promise(res=>{const to=setTimeout(()=>{state='bite';t0=performance.now();bob.classList.add('bite');bang.classList.add('on');AUDIO.sfx.drop&&AUDIO.sfx.drop();buzz(60);setTimeout(()=>{if(state==='bite'){state='gone';res('late')}},700)},wait);
+   $('reel').onclick=()=>{if(state==='wait'){clearTimeout(to);res('early')}else if(state==='bite'){state='done';res('ok')}}});
+  bob.classList.remove('bite');bang.classList.remove('on');$('reel').onclick=null;
+  if(r==='ok'){const f=FISH[wpick(FISH.map((x,j)=>[j,x[2]]))];tot+=f[0];bob.style.display='none';const c=document.createElement('div');c.className='catch';c.innerHTML=bIC(f[1]);pond.appendChild(c);sfx.whoosh();sfx.reveal(Math.min(5,f[0]>=10?5:f[0]));if(f[0]>=10){sfx.fan();burst(25)}$('bxm').textContent=`낚았다! ${f[0]}배`;bTot(tot,b)}
+  else{AUDIO.sfx.fail();$('bxm').textContent=r==='early'?'너무 빨랐어요! 놓쳤다…':'늦었어요! 도망갔다…'}
+  await sleep(1200)}
+ return bEnd(Math.max(1,tot),b);
+}
+
+/* 7. 골든 타이거 · 주사위 보드게임 */
+const BTILE=['S',2,3,'x2',1,5,'+1',2,'🐯',3,1,'T',4,2,'+1',8];
+async function bBoard(b){
+ await bIntro('DICE','TIGER BOARD BONUS','<b>호랑이 주사위 보드</b><br>주사위 5번! 칸에 따라 상금 · <b>×2</b> · 주사위 +1<br>🐯 칸은 20배 · 회색 칸은 꽝');
+ let pos=0,rolls=5,tot=0;
+ const lab=t=>t==='S'?'출발 +2':t==='x2'?'×2':t==='+1'?'🎲+1':t==='🐯'?'20배':t==='T'?'꽝':t+'배';
+ const order=[0,1,2,3,4,5,6,7,15,14,13,12,11,10,9,8];/* 2줄 순환 */
+ bx('호랑이 주사위 보드',`<div class="board" id="brd">${order.map(i=>{const t=BTILE[i];return `<div data-i="${i}" class="${t==='x2'||t==='+1'?'sp':t==='T'?'tr':t==='🐯'?'tg':''}">${t==='🐯'?bIC('🐾',''):''}${lab(t)}</div>`}).join('')}</div><div class="bxrow" style="margin-top:8px"><div class="dice" id="dice">?</div><button class="bxbtn y" id="roll">주사위 굴리기 (5)</button></div><div class="prize" id="bxt">0</div><p id="bxm">주사위를 굴려요!</p>`);
+ const cellEl=i=>$('brd').querySelector(`[data-i="${i}"]`),TK=IURL('🐾');
+ const put=()=>{$('brd').querySelectorAll('.tk').forEach(x=>x.remove());const c=cellEl(pos);c.insertAdjacentHTML('beforeend',`<img class="tk" src="${TK}">`)};put();
+ while(rolls>0){$('roll').textContent=`주사위 굴리기 (${rolls})`;await tapWait($('roll'));$('roll').disabled=true;rolls--;
+  const d=$('dice');d.classList.add('roll');for(let k=0;k<10;k++){d.textContent=1+Math.floor(Math.random()*6);AUDIO.tone(600+k*40,.03,0,'square',.04);await sleep(60)}
+  const n=1+Math.floor(Math.random()*6);d.textContent=n;d.classList.remove('roll');sfx.drum(.4);await sleep(250);
+  for(let s=0;s<n;s++){pos=(pos+1)%16;put();AUDIO.tone(1046+s*90,.06,0,'triangle',.06);await sleep(170);if(pos===0){tot+=2;bTot(tot,b);sfx.chaching();$('bxm').textContent='한 바퀴! +2배'}}
+  const t=BTILE[pos],c=cellEl(pos);c.classList.add('land');setTimeout(()=>c.classList.remove('land'),700);
+  if(t==='x2'){tot*=2;sfx.fan();flash();burst(30);$('bxm').textContent='×2!! 상금 두 배'}
+  else if(t==='+1'){rolls++;sfx.lvl();$('bxm').textContent='주사위 한 번 더!'}
+  else if(t==='T'){AUDIO.sfx.fail();$('bxm').textContent='꽝…'}
+  else if(t==='🐯'){tot+=20;sfx.jp();AUDIO.sfx.roar&&AUDIO.voice('roar');burst(60);flash();$('bxm').textContent='호랑이 칸!! 20배'}
+  else if(t!=='S'){tot+=t;sfx.reveal(Math.min(5,t));$('bxm').textContent=`${t}배!`}
+  bTot(tot,b);await sleep(600);$('roll').disabled=false}
+ $('roll').disabled=true;return bEnd(Math.max(1,tot),b);
+}
+
+/* 8. 버팔로 · 스탬피드 레이스 */
+const RUN=[{n:'우두머리',p:.45,x:15},{n:'날쌘돌이',p:.28,x:25},{n:'먹보',p:.17,x:40},{n:'아기',p:.10,x:75}];
+async function bRace(b){
+ await bIntro('RACE','STAMPEDE RACE','<b>버팔로 스탬피드 레이스</b><br>우승할 버팔로를 골라요! 3번 경주<br>약한 버팔로일수록 배당이 커요 (최대 75배)');
+ let tot=0;const BU=U(G.ART&&G.ART.buf?G.ART.buf:CHARS.buffalo);
+ for(let r=0;r<3;r++){
+  bx(`스탬피드 레이스 ${r+1}/3`,`<div class="track" id="trk"><div class="fin"></div>${RUN.map((x,i)=>`<div class="lane" data-i="${i}"><img src="${BU}" alt=""><b>${i+1}</b></div>`).join('')}</div><div class="runners" id="rns">${RUN.map((x,i)=>`<button data-i="${i}"><img src="${BU}" alt="">${i+1}번 ${x.n}<b>${x.x}배</b></button>`).join('')}</div><div class="prize" id="bxt">${fmt(tot*b)}</div><p id="bxm">누가 1등 할까요?</p>`);
+  const me=await new Promise(res=>{$('rns').onclick=e=>{const x=e.target.closest('button');if(x)res(+x.dataset.i)}});$('rns').onclick=null;
+  [...$('rns').children].forEach((x,i)=>{if(i!==me)x.classList.add('bxdim')});$('trk').children[me+1].classList.add('me');
+  const wn=wpick(RUN.map((x,i)=>[i,x.p]));const T=[0,1,2,3].map(i=>i===wn?3600:3700+Math.random()*900);const ph=[0,1,2,3].map(()=>Math.random()*6);
+  sfx.rumble&&AUDIO.sfx.rumble(3.5);$('bxm').textContent='출발!!';const t0=performance.now();const lanes=[...$('trk').querySelectorAll('.lane img')];
+  await new Promise(ok=>{const f=t=>{const e=t-t0;let done=false;lanes.forEach((im,i)=>{let p=Math.min(1,e/T[i]);p=p+Math.sin(e/300+ph[i])*.04*(1-p);p=Math.max(0,Math.min(1,p));im.style.left=`calc(${p*86}% )`;if(i===wn&&e>=T[i])done=true});if(Math.floor(e/180)!==Math.floor((e-16)/180))AUDIO.tone(120+Math.random()*60,.05,0,'triangle',.08);if(!done)requestAnimationFrame(f);else ok()};requestAnimationFrame(f)});
+  if(wn===me){tot+=RUN[me].x;sfx.jp();burst(40+RUN[me].x);flash();$('bxm').innerHTML=`<b style="color:#ffd34d">${me+1}번 우승!! +${RUN[me].x}배</b>`;speak('우승이에요!','ann')}else{AUDIO.sfx.fail();$('bxm').textContent=`${wn+1}번이 1등… 아쉬워요`}
+  bTot(tot,b);await sleep(1700)}
+ return bEnd(Math.max(2,tot),b);
+}
+
+/* 9. 드래곤 · 용의 알 깨기 */
+const eggSVG=(c,k)=>`<svg viewBox="0 0 60 76"><ellipse cx="30" cy="42" rx="24" ry="31" fill="${c}" stroke="#7a3a00" stroke-width="2"/><path d="M14 30q4-8 10-11" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>${[[18,52],[40,30],[34,58],[22,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff6" />`).join('')}${k>=1?'<path d="M10 40l8-4 5 6 7-7 6 5 8-6 6 4" stroke="#3a1a00" stroke-width="2.5" fill="none"/>':''}${k>=2?'<path d="M14 52l7 3 6-6 5 7 7-5 8 4" stroke="#3a1a00" stroke-width="2.5" fill="none"/>':''}</svg>`;
+async function bEgg(b){
+ await bIntro('EGGS','DRAGON EGG BONUS','<b>용의 알 깨기</b><br>알 9개 중 4개를 골라 3번씩 두드려 깨요!<br>보석 상금 · <b>아기 용</b>이 나오면 마지막에 전체 두 배');
+ const vals=shuf([1,2,2,3,4,5,8,15,'D']);let left=4,tot=0,dragon=false;const EC=['#ffd34d','#ff8a5a','#7ad0a0','#c58aff','#ff6a8a','#6ab0ff'];const hits=Array(9).fill(0);
+ bx('용의 알 깨기',`<div class="eggs" id="eggs">${vals.map((_,i)=>`<button data-i="${i}">${eggSVG(EC[i%6],0)}</button>`).join('')}</div><div class="prize" id="bxt">0</div><p id="bxm">남은 알 4개 · 알을 골라 두드려요!</p>`);
+ const g=$('eggs');
+ await new Promise(res=>{g.onclick=e=>{const x=e.target.closest('button');if(!x||x.classList.contains('op')||left<=0)return;const i=+x.dataset.i;
+  if(hits[i]===0&&g.querySelector('.cr')&&!x.classList.contains('cr'))return;/* 하나씩 */
+  hits[i]++;x.classList.add('cr','sh');setTimeout(()=>x.classList.remove('sh'),250);AUDIO.tone(300+hits[i]*120,.08,0,'square',.06);buzz(20);
+  if(hits[i]<3){x.innerHTML=eggSVG(EC[i%6],hits[i]);return}
+  x.classList.remove('cr');x.classList.add('op');left--;const v=vals[i];
+  if(v==='D'){dragon=true;x.innerHTML=`<img src="${U(CHARS.dragon)}" style="width:100%" class="bxpop">`;sfx.jp();flash();burst(40);AUDIO.voice('roar');$('bxm').innerHTML='<b style="color:#ffd34d">아기 용 탄생! 마지막에 두 배!</b>'}
+  else{tot+=v;x.innerHTML=`<span class="bxpop" style="display:grid;place-items:center">${bIC('💎')}<b class="bxv">${v}배</b></span>`;sfx.reveal(Math.min(5,v));if(v>=8)burst(25);$('bxm').textContent=`남은 알 ${left}개`}
+  bTot(tot*(dragon?2:1),b);if(!left){g.onclick=null;res()}}});
+ [...g.children].forEach((x,i)=>{if(!x.classList.contains('op')){x.classList.add('bxdim');const v=vals[i];x.innerHTML=v==='D'?bIC('🔥'):`<b class="bxv">${v}</b>`}});
+ return bEnd(Math.max(1,tot*(dragon?2:1)),b);
+}
+
+/* 10. 판다 · 대나무 탑 쌓기 (타이밍) */
+async function bStack(b){
+ await bIntro('STACK','BAMBOO TOWER','<b>대나무 탑 쌓기</b><br>움직이는 대나무를 아래 대나무 위에 딱 맞춰 눌러요!<br>삐져나온 부분은 잘려요 · 10층이면 보너스 30배');
+ const PZ=[2,2,3,3,4,5,6,8,10,15];let fl=0,tot=0,w=60,x0=20,dir=1,x=0,raf=0;
+ bx('대나무 탑 쌓기',`<div class="stk" id="stk"></div><div class="prize" id="bxt">0</div><p id="bxm">아무 데나 눌러서 떨어뜨려요!</p>`);
+ const S_=$('stk'),H=9.5;const blk=(l,wd,f,c='')=>{const i=document.createElement('i');i.className=c;i.style.left=l+'%';i.style.width=wd+'%';i.style.bottom=(f*H)+'%';S_.appendChild(i);return i};
+ blk(x0,w,0);let cur=blk(0,w,1,'cur');let spd=55,last=performance.now();
+ const mv=t=>{x+=dir*spd*(t-last)/1000;last=t;if(x<0){x=0;dir=1}if(x>100-w){x=100-w;dir=-1}cur.style.left=x+'%';raf=requestAnimationFrame(mv)};raf=requestAnimationFrame(mv);
+ await new Promise(res=>{S_.onpointerdown=e=>{e.preventDefault();const l=Math.max(x,x0),r=Math.min(x+w,x0+w),ov=r-l;
+  if(ov<=0){cancelAnimationFrame(raf);cur.classList.add('fall');AUDIO.sfx.fail();shake();$('bxm').textContent='와르르… 탑이 끝났어요';S_.onpointerdown=null;res();return}
+  const perfect=Math.abs(x-x0)<2.5;fl++;cur.classList.remove('cur');
+  if(perfect){cur.style.left=x0+'%';tot+=1;sfx.ding&&AUDIO.sfx.ding();const p=document.createElement('b');p.className='pf';p.style.bottom=((fl+1)*H)+'%';p.textContent='PERFECT +1';S_.appendChild(p);setTimeout(()=>p.remove(),700)}
+  else{cur.style.left=l+'%';cur.style.width=ov+'%';if(x<x0){const cut=blk(x,x0-x,fl,'');requestAnimationFrame(()=>cut.classList.add('fall'))}else{const cut=blk(x0+w,x+w-(x0+w),fl,'');requestAnimationFrame(()=>cut.classList.add('fall'))}w=ov;x0=l}
+  tot+=PZ[fl-1];bTot(tot,b);AUDIO.sfx.step(Math.min(9,fl));AUDIO.tone(523*2**(fl/12),.12,0,'triangle',.07);buzz(25);
+  if(fl>=10){tot+=30;cancelAnimationFrame(raf);sfx.jp();flash();burst(80);bTot(tot,b);$('bxm').textContent='10층 완성!! +30배';S_.onpointerdown=null;res();return}
+  $('bxm').textContent=`${fl}층! 다음 +${PZ[fl]}배`;
+  if(fl>=5){S_.querySelectorAll('i').forEach(i=>{i.style.bottom=(parseFloat(i.style.bottom)-H)+'%'})}
+  const nb=fl>=5?5:fl+1;spd+=9;x=dir>0?0:100-w;cur=blk(x,w,nb,'cur')}});
+ cancelAnimationFrame(raf);return bEnd(Math.max(1,tot),b,`${fl}층 쌓기!`);
+}
+
+/* 11. 피기 뱅크 · 돼지 저금통 깨기 */
+const pigSVG=(s,k,c)=>`<svg viewBox="0 0 100 80" width="${s}" height="${s*.8}"><ellipse cx="50" cy="46" rx="38" ry="28" fill="${c}" stroke="#a0306a" stroke-width="3"/><circle cx="86" cy="44" r="10" fill="${c}" stroke="#a0306a" stroke-width="3"/><circle cx="83" cy="42" r="2" fill="#a0306a"/><circle cx="89" cy="42" r="2" fill="#a0306a"/><circle cx="70" cy="34" r="3" fill="#3a1a2a"/><path d="M58 20l6-10 6 12z" fill="${c}" stroke="#a0306a" stroke-width="3"/><rect x="40" y="18" width="18" height="4" rx="2" fill="#3a1a2a"/><rect x="24" y="68" width="10" height="10" rx="3" fill="${c}" stroke="#a0306a" stroke-width="3"/><rect x="62" y="68" width="10" height="10" rx="3" fill="${c}" stroke="#a0306a" stroke-width="3"/><path d="M14 40q-8-2-6 6" stroke="#a0306a" stroke-width="3" fill="none"/>${k>=1?'<path d="M30 30l8 10-6 8 8 10" stroke="#3a1a2a" stroke-width="2.5" fill="none"/>':''}${k>=2?'<path d="M56 36l-6 9 8 6-5 10" stroke="#3a1a2a" stroke-width="2.5" fill="none"/>':''}${k>=3?'<path d="M40 52l10-4 8 6 10-5" stroke="#3a1a2a" stroke-width="2.5" fill="none"/>':''}<path d="M24 34q6-10 18-12" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/></svg>`;
+const PIGS=[{n:'아기 돼지',s:70,c:'#ffc8de',emp:0,lo:1,hi:5},{n:'중간 돼지',s:92,c:'#ffa8c8',emp:.3,lo:3,hi:10},{n:'왕 돼지',s:118,c:'#ffd34d',emp:.55,lo:10,hi:30}];
+async function bSmash(b){
+ await bIntro('SMASH','PIGGY SMASH BONUS','<b>돼지 저금통 깨기</b><br>3번! 돼지를 골라 망치로 4번 내려쳐요<br>아기 돼지는 안전 · 왕 돼지는 대박 아니면 텅~');
+ let tot=0;
+ for(let r=0;r<3;r++){
+  bx(`돼지 저금통 깨기 ${r+1}/3`,`<div class="pigs" id="pigs">${PIGS.map((p,i)=>`<button data-i="${i}">${pigSVG(p.s,0,p.c)}${p.n}<small>${p.emp?`${p.lo}~${p.hi}배 · 꽝 ${Math.round(p.emp*100)}%`:`${p.lo}~${p.hi}배 확정`}</small></button>`).join('')}</div><div class="prize" id="bxt">${fmt(tot*b)}</div><p id="bxm">어떤 돼지를 깰까요?</p>`);
+  const i=await new Promise(res=>{$('pigs').onclick=e=>{const x=e.target.closest('button');if(x)res(+x.dataset.i)}});$('pigs').onclick=null;
+  const P=PIGS[i],bt=$('pigs').children[i];[...$('pigs').children].forEach((x,j)=>{if(j!==i)x.style.display='none'});$('bxm').textContent='망치로 두드려요! 쾅쾅!';
+  for(let k=1;k<=4;k++){await tapWait(bt);bt.classList.add('sh');setTimeout(()=>bt.classList.remove('sh'),200);AUDIO.sfx.boom?AUDIO.tone(180-k*20,.15,0,'square',.09):0;AUDIO.sfx.clink(2,.05,.05);shake();buzz(40);if(k<4)bt.firstElementChild.outerHTML=pigSVG(P.s,k,P.c)}
+  const empty=Math.random()<P.emp,v=empty?0:P.lo+Math.floor(Math.random()*(P.hi-P.lo+1));
+  bt.innerHTML=empty?`<span class="bxpop" style="font:400 22px Jua,sans-serif">텅~ 비었다!</span>`:`<span class="bxpop">${bIC('🪙')}<b class="bxv">${v}배</b></span>`;
+  if(empty){AUDIO.sfx.fail();$('bxm').textContent='아이고 텅 빈 돼지…'}else{tot+=v;sfx.pile();burst(10+v*3);if(v>=15){sfx.jp();flash()}$('bxm').textContent=`와르르! ${v}배`}
+  bTot(tot,b);await sleep(1500)}
+ return bEnd(Math.max(1,tot),b);
+}
+const BONUS2={balloon:bBalloon,safe:bSafe,tap:bTap,orb:bOrb,door:bDoor,fish:bFish,board:bBoard,race:bRace,egg:bEgg,stack:bStack,smash:bSmash};
+const BNAME={balloon:'하트 풍선',safe:'금고 털기',tap:'두꺼비 탭탭',orb:'번개 오브',door:'피라미드 문',fish:'보물 낚시',board:'주사위 보드',race:'스탬피드 레이스',egg:'용의 알',stack:'대나무 탑',smash:'돼지 깨기',ladder:'사다리 보너스',wheelup:'업그레이드 휠',mini:'미니 슬롯'};
+window.__rb=(k,b)=>runBonus(k,b);window.__fc=n=>fsChoose(n);async function runBonus(k,b){try{if(BONUS2[k])return await BONUS2[k](b)}catch(e){console.error(e);pop.classList.remove('on');if(!fs)AUDIO.setIntense(false);return 5*b}return k==='ladder'?ladderBonus(b):k==='mini'?miniSlot(b):wheelUp(b)}
+
+/* ---------- 프리게임 시작 선택 (횟수 vs 배수) ---------- */
+async function fsChoose(n){
+ const ops=[{n,m:1,t:'많이 돌리기'},{n:Math.max(3,Math.round(n*.5)),m:2,t:'두 배'},{n:Math.max(2,Math.round(n*.33)),m:3,t:'세 배'},{q:1,t:'미스터리'}];
+ pop.innerHTML=`<div class="card bcard bx"><h3>프리게임 방식을 골라요!</h3><p>끝날 때 모은 상금 전체에 배수가 곱해져요</p><div class="runners fsc" id="fsc">${ops.map((o,i)=>`<button data-i="${i}" style="padding:10px 4px">${o.q?'<b style="font-size:30px">?</b>':`<b style="font-size:24px">${o.n}회</b>`}<span style="display:block;font:900 18px Arial;color:${o.m>1?'#ff8ad0':'#fff'}">${o.q?'5배도 나와요':'× '+o.m}</span>${o.t}</button>`).join('')}</div></div>`;
+ pop.classList.add('on');pop.onclick=null;
+ const i=await new Promise(res=>{$('fsc').onclick=e=>{const x=e.target.closest('button');if(x)res(+x.dataset.i)}});
+ let o=ops[i];
+ if(o.q){const pool=[{n,m:1},{n:Math.max(3,Math.round(n*.5)),m:2},{n:Math.max(2,Math.round(n*.33)),m:3},{n:Math.max(2,Math.round(n*.2)),m:5}];o=pool[wpick([[0,30],[1,30],[2,28],[3,12]])];
+  const bt=$('fsc').children[i];for(let k=0;k<14;k++){const r=pool[k%4];bt.innerHTML=`<b style="font-size:24px">${r.n}회</b><span style="display:block;font:900 18px Arial;color:#ff8ad0">× ${r.m}</span>`;AUDIO.tone(900+k*50,.04,0,'square',.05);await sleep(70+k*8)}
+  bt.innerHTML=`<b style="font-size:24px">${o.n}회</b><span style="display:block;font:900 22px Arial;color:#ffd34d">× ${o.m}</span>`;if(o.m>=5){sfx.jp();flash();burst(40)}else sfx.fan()}
+ else sfx.fan();
+ await sleep(900);pop.classList.remove('on');return o;
+}
+async function fsMultFx(m,t){if(m<=1)return;sfx.jp();flash();shake();burst(60);
+ await popup(`<div class="fsend"><div>${T3('×'+m)}</div><p>프리게임 상금 ${fmt(t)} × ${m}</p><div class="num big fsn">${fmt(t*m)}</div><button class="go">좋아!</button></div>`,{autoMs:auto?2200:0,cls:'fsendc'})}
+
 /* ---------- admin ---------- */
 const FORCE={fs:['프리스핀',o=>o.fsAward>0],big:['빅윈',o=>o.total>=15&&!o.fsAward],hs:['홀드앤스핀',o=>!!o.hs],grand:['GRAND 잭팟',o=>o.hs&&o.hs.full],wheel:['보너스 휠',o=>!!o.wheel],mega:['휠 MEGA 500배',o=>o.wheel&&o.wheel.v>=500],collect:['돼지 수집',o=>o.collect&&o.collect.amt>=5],jpw:['잭팟 휠',o=>!!o.jpw],jgrand:['휠 GRAND',o=>o.jpw&&o.jpw.tier==='GRAND'],pick:['진주 잭팟',o=>!!o.pick],pgrand:['진주 GRAND',o=>o.pick&&o.pick.tier==='GRAND'],mystery:['미스터리 보너스',null],bonus:['보너스 게임',null],heart:['소현 하트 💖',null]};
 const GF={love:['fs','big'],vault:['fs','big'],toad:['fs','big'],olympus:['fs','big'],egypt:['fs','hs','grand','big'],buffalo:['fs','big'],lucky:['wheel','mega','big'],panda:['fs','big'],piggy:['fs','collect','big'],dragon:['fs','hs','grand','big'],tiger:['fs','jpw','jgrand','big'],ocean:['fs','pick','pgrand','big']};
 let force=null;
 const featured=o=>o.fsAward||o.hs||o.wheel||o.jpw||o.pick||(o.collect&&o.collect.amt>=3)||o.total>=10;
-const BM={love:'wheelup',vault:'wheelup',toad:'wheelup',olympus:'wheelup',egypt:'ladder',ocean:'ladder',tiger:'ladder',buffalo:'wheelup',dragon:'wheelup',panda:'mini',piggy:'mini'};
+const BM={love:'balloon',vault:'safe',toad:'tap',olympus:'orb',egypt:'door',ocean:'fish',tiger:'board',buffalo:'race',dragon:'egg',panda:'stack',piggy:'smash'};
 function rollOutcome(){const o=rollBase();const L=Math.min(5,Math.max(1,S.luck||1));
  if(BM[G.id]&&!o.bonus&&Math.random()<L/250)o.bonus=BM[G.id];
  if(!o.heart&&Math.random()<L/500)o.heart=true;
@@ -762,7 +1066,7 @@ function rollBase(){
 function admin(){
  const g=document.body.dataset.g,inGame=g!=='lobby'&&G,inJK=document.body.classList.contains('jkon');
  const JKF={win:'짱깸뽀 다음 판 승리',j7:'짱깸뽀 7배 당첨',j20:'짱깸뽀 20배 잭팟',fev:'짱깸뽀 피버 타임',lose:'짱깸뽀 다음 판 패배'};
- const fb=inJK?Object.entries(JKF).map(([k,t])=>`<button class="sm" data-j="${k}" style="min-height:40px">${t.replace('짱깸뽀 ','')}</button>`).join(''):inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?({ladder:'사다리 보너스',wheelup:'업그레이드 휠',mini:'미니 슬롯'})[BM[G.id]]:FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
+ const fb=inJK?Object.entries(JKF).map(([k,t])=>`<button class="sm" data-j="${k}" style="min-height:40px">${t.replace('짱깸뽀 ','')}</button>`).join(''):inGame?[...GF[G.id],'mystery',...(BM[G.id]?['bonus']:[]),'heart'].map(k=>`<button class="sm" data-f="${k}" style="min-height:40px">${k==='bonus'?BNAME[BM[G.id]]||'보너스 게임':FORCE[k][0]}</button>`).join(''):'<p>게임에 들어간 뒤 열면 다음 스핀 강제를 쓸 수 있어요</p>';
  pop.innerHTML=`<div class="card" style="text-align:left"><h3 style="text-align:center">관리자 모드</h3>
  <p><b>코인</b> 현재 ${fmt(S.bal)}</p><div style="display:flex;gap:6px"><input id="adC" inputmode="numeric" placeholder="금액" style="flex:1;font-size:16px;border-radius:10px;border:0;padding:10px"><button class="sm" data-a="set">설정</button></div>
  <div class="btns" style="margin-top:6px"><button class="sm" data-a="p1">+100만</button><button class="sm" data-a="p10">+1000만</button><button class="sm" data-a="zero">0으로</button></div>
@@ -877,7 +1181,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.2.4'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.3'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 (async()=>{const L=window.LOVE||{};heartRain(46);
  await popup(`<div class="hb">💝</div><h3>${(L.welcome||'웰컴 자기야 오늘도 사랑해🥰')}</h3><div class="sig">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'wel'});
  AUDIO.init();[784,988,1175,1568].forEach((f,i)=>AUDIO.tone(f,.3,i*.12,'sine',.08));heartRain(24);})();
