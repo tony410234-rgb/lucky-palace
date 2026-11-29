@@ -222,7 +222,7 @@ function paint(p){const e=sEl(p.i);e.querySelector('.nhstk').textContent=p.out?(
  e.classList.toggle('fold',!!p.folded);e.classList.toggle('out',!!p.out);snap();
  const b=$('nhb'+p.i);b.innerHTML=p.bet?`<img alt="" src="${api().U(K().chipSVG(chipFor(p.bet)))}">${short(p.bet)}`:''}
 const chipFor=a=>{let v=100;for(const [x] of K().CHIPS)if(a>=x)v=x;return v};
-function paintPot(){$('nhpv').textContent='POT '+fmt(pot);snap()}
+function paintPot(){const el=$('nhpv');const from=+el.dataset.v||0,to=pot;el.dataset.v=to;cancelAnimationFrame(el._r);if(from===to||!to||!from){el.textContent='POT '+fmt(to)}else{const t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/320);el.textContent='POT '+fmt(from+(to-from)*(1-Math.pow(1-q,3)));if(q<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}snap()}
 function act(p,txt,cls){evt({t:'act',s:p.i,txt,cls:cls||''});const a=sEl(p.i).querySelector('.nhact');a.textContent=txt;a.className='nhact on '+(cls||'');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),1600)}
 function msg(t,sub=''){if(MP&&MP.role==='host'){MP.msg=t?{t,s:sub}:null;snap()}const m=$('nhmsg');m.innerHTML=t?`<b>${t}</b>${sub?`<small>${sub}</small>`:''}`:'';m.classList.toggle('on',!!t)}
 function turn(i){turnI=i;snap();P.forEach(p=>sEl(p.i).classList.toggle('turn',p.i===i))}
@@ -243,7 +243,7 @@ function myInfo(){const p=P[0];document.querySelectorAll('#nh .nhc').forEach(e=>
   const u=used(all,e);const lim=e.cat===0?1:e.cat===1?2:e.cat===2?4:e.cat===3?3:5;const set=new Set(u.slice(0,lim));
   document.querySelectorAll('#nhs0 .nhc,#nhboard .nhc').forEach(el=>{const c=+el.dataset.c;if(set.has(c))el.classList.add('use')})}
  const live=P.filter(q=>q.inh&&!q.folded).length-1;const tok=++eqTok;
- setTimeout(()=>{if(tok!==eqTok)return;const eq=equity(p.hole,board,live,500);$('nheqb').style.width=(eq*100).toFixed(0)+'%';$('nheqt').lastChild.textContent=(eq<.01?'1% 미만':(eq*100).toFixed(0)+'%')+(live>0?` (상대 ${live}명)`:'')},30)}
+ setTimeout(()=>{if(tok!==eqTok)return;const eq=equity(p.hole,board,live,MP&&MP.role==='guest'?220:500);$('nheqb').style.width=(eq*100).toFixed(0)+'%';$('nheqt').lastChild.textContent=(eq<.01?'1% 미만':(eq*100).toFixed(0)+'%')+(live>0?` (상대 ${live}명)`:'')},30)}
 
 /* ---------- 족보표 ---------- */
 function rankModal(){const X=t=>t.split(' ').map(x=>{const r=x.slice(0,-1),su='scdh'.indexOf(x.slice(-1));return su*13+({A:14,K:13,Q:12,J:11}[r]||+r)-2});
@@ -562,9 +562,9 @@ async function joinFlow(me){modal(`<h3>방 코드 입력</h3><input id="mpcode" 
   STATS.ev('mp');unmodal();$('nhblind').textContent=`${t.name} · 앤티 ${short(t.sb)}`;msg('입장 완료!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}}
 /* 손님 화면: 새 카드가 딜러 쪽에서 날아오게 (순서대로) */
-let gQ=Promise.resolve();
-function gDeal(d,c){d.style.visibility='hidden';gQ=gQ.then(async()=>{if(!d.isConnected)return;const pt=$('nhp'+'ot')||$('nhpot');const a=pt.getBoundingClientRect(),b=d.getBoundingClientRect();const im=document.createElement('img');im.src=api().U(K().BACK);im.style.cssText=`position:fixed;left:0;top:0;width:${b.width}px;height:${b.height}px;z-index:60;pointer-events:none;border-radius:6px`;document.body.appendChild(im);
- sfx('flip');await im.animate([{transform:`translate(${a.left+a.width/2-b.width/2}px,${a.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${b.left}px,${b.top}px) rotate(0) scale(1)`}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>{});im.remove();d.style.visibility='';if(c>=0)flipIn(d,c)})}
+let gQ=Promise.resolve(),gQn=0;
+function gDeal(d,c){d.style.visibility='hidden';gQn++;gQ=gQ.then(async()=>{gQn--;if(!d.isConnected)return;const pt=$('nhp'+'ot')||$('nhpot');const a=pt.getBoundingClientRect(),b=d.getBoundingClientRect();const im=document.createElement('img');im.src=api().U(K().BACK);im.style.cssText=`position:fixed;left:0;top:0;width:${b.width}px;height:${b.height}px;z-index:60;pointer-events:none;border-radius:6px`;document.body.appendChild(im);
+ sfx('flip');await im.animate([{transform:`translate(${a.left+a.width/2-b.width/2}px,${a.top}px) rotate(-30deg) scale(.5)`},{transform:`translate(${b.left}px,${b.top}px) rotate(0) scale(1)`}],{duration:gQn>3?150:gQn>1?230:320,easing:'cubic-bezier(.2,.8,.3,1)'}).finished.catch(()=>{});im.remove();d.style.visibility='';if(c>=0)flipIn(d,c)})}
 let gBusy=Promise.resolve();
 function guestOn(path,m,gone){if(!MP||MP.role!=='guest')return;
  if(gone||(path==='/'&&!m.host)){msg('방이 닫혔어요','');setTimeout(()=>close(),1600);return}
@@ -603,7 +603,7 @@ function gRender(st){
  paintPot();btn=GV(st.btn||0);placeDB();turnI=-1;P.forEach(p=>sEl(p.i).classList.toggle('turn',st.turn>=0&&p.i===GV(st.turn)));
  if(st.msg){if($('nhmsg').querySelector('b')?.textContent!==st.msg.t)msg(st.msg.t,st.msg.s)}else if(!$('nhmsg').textContent.startsWith('♥'))msg('');
  const me=ps[MP.G];if(me){MP.myStack=me.s||0;api().S.mpStack=MP.myStack;api().save()}
- {const p0=P[0],k=(p0.hole||[]).join()+'|'+board.join()+'|'+(p0.folded?1:0)+'|'+P.filter(q=>q.inh&&!q.folded).length;if(k!==MP.mik){MP.mik=k;clearTimeout(MP.mit);MP.mit=setTimeout(myInfo,250)}}
+ {const p0=P[0],k=(p0.hole||[]).join()+'|'+board.join()+'|'+(p0.folded?1:0)+'|'+P.filter(q=>q.inh&&!q.folded).length;if(k!==MP.mik){MP.mik=k;clearTimeout(MP.mit);MP.mit=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(myInfo)},650)}}
  const nd=st.need;
  if(nd&&nd.d&&nd.s===MP.G&&nd.n!==MP.ans){MP.ans=nd.n;setTimeout(()=>pickDiscard().then(i=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a:{dx:i}}).catch(()=>{})}),400)}
  else if(nd&&!nd.d&&nd.s===MP.G&&nd.n!==MP.ans&&!meWait){MP.ans=nd.n;decideMe().then(a=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a}).catch(()=>{})})}
