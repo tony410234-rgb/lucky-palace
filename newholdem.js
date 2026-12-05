@@ -336,7 +336,7 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  if(TOUR){TOUR.hands++;const lv=Math.min(TLV.length-1,Math.floor((TOUR.hands-1)/5));if(lv!==TOUR.lvl){TOUR.lvl=lv;T.sb=TLV[lv][0];T.bb=TLV[lv][1];DL.say('블라인드가 올라갑니다!');msg(`레벨 ${lv+1}`,`블라인드 ${T.sb}/${T.bb}`);setTimeout(()=>msg(''),1500);await W(1200)}tourLabel()}
  inHand=true;handNo++;board=[];pot=0;cur=0;minR=T.bb;
  deck=[];for(let c=0;c<52;c++)deck.push(c);for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- if(MP&&MP.role==='host'){const g=P[MP.G];if(MP.rebuy>0){g.stack+=MP.rebuy;MP.rebuy=0;g.out=false}if(MP.gone){g.out=true;g.stack=0}}
+ if(MP&&MP.role==='host'){const g=P[MP.G];if(MP.rebuy>0){g.stack+=MP.rebuy;MP.rebuy=0;g.out=false;MP.wto=0}if(MP.gone){g.out=true;g.stack=0}}
  [...$('nhboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.shown=false;p.sdT='';p.win=false;p.folded=false;p.allin=false;p.bet=0;p.total=0;p.acted=false;p.inh=p.stack>0&&!p.out;const e=sEl(p.i);e.classList.remove('win','fold','turn');e.querySelector('.nhhole').innerHTML='';e.querySelector('.nhsd').className='nhsd';paint(p)});
  paintPot();msg('');
  btn=nextIdx(btn,p=>p.inh);placeDB();HID=false;
@@ -409,9 +409,21 @@ async function award(list,W,sd){let meWon=0,best=null;const gain=new Map(),winS=
  else if(best&&best.ai&&Math.random()<.5)setTimeout(()=>{const t=K().tagL(pick(best.ai.chat.win),best.ai.tag);say(best,t);try{api().speak(t,'ai'+best.ci)}catch(e){}},1200);
  if(!meWon&&P[0].inh&&!P[0].folded)try{api().sfx('lose')}catch(e){}}
 
+/* 같이하기: 방장 바이인 — 테이블/AI/손님 칩은 그대로 두고 방장 칩만 채움 */
+function hostRebuy(){return new Promise(res=>{const amt=Math.min(T.buy,bal());msg('방장 바이인 대기중…','잠깐만 기다려 주세요');
+ modal(`<h3>칩이 다 떨어졌어요!</h3><div class="nhtb"><button id="mprb" style="background:linear-gradient(#3ad06a,#1a8a3a)" ${amt<T.bb*20?'disabled':''}>다시 바이인<small>${short(amt)}</small></button></div><button class="nhx" id="nhx">나가기</button>`);
+ $('nhx').onclick=()=>{unmodal();close();res(false)};
+ $('mprb').onclick=()=>{const b=$('mprb');if(b.disabled)return;b.disabled=true;setBal(bal()-amt);P[0].stack=amt;P[0].out=false;paint(P[0]);saveStk();unmodal();msg('방장 바이인 완료!','다음 판 시작해요');res(true)}})}
+/* 같이하기: 손님 칩이 0이면 손님이 바이인할 때까지 기다림 */
+async function waitGuest(g){const q=P[MP.G];if(!MP.live||MP.gone||q.stack>0||MP.rebuy>0||MP.wto)return;const t0=Date.now();
+ msg(`${MP.other.name} 바이인 대기중…`,'다시 바이인하면 바로 시작해요');
+ while(g===gen&&MP&&!MP.gone&&MP.rebuy<=0&&q.stack<=0&&Date.now()-t0<120000)await sleep(250);
+ if(MP&&MP.rebuy>0){q.stack+=MP.rebuy;MP.rebuy=0;q.out=false;MP.wto=0;paint(q);msg(`${MP.other.name} 바이인 완료!`,'다음 판 시작해요');await sleep(900)}
+ else if(MP&&!MP.gone&&q.stack<=0){q.out=true;MP.wto=1;msg('')}}
 async function loop(){const g=gen;try{while(g===gen){
   if(TOUR&&P[0].stack<=0)return;
-  if(P[0].stack<=0){const t=await buyModal(true);if(g!==gen)return;if(!t){close();return}await seat(t)}
+  if(P[0].stack<=0){if(MP&&MP.role==='host'){if(!await hostRebuy()||g!==gen)return}else{const t=await buyModal(true);if(g!==gen)return;if(!t){close();return}await seat(t)}}
+  if(MP&&MP.role==='host'){await waitGuest(g);if(g!==gen)return}
   if(P[0].stack<T.bb)P[0].stack=0;
   await hand()}}catch(e){if(e!==ABORT)console.error(e)}}
 
@@ -551,7 +563,7 @@ async function hostFlow(me){const t=await buyModal(false);if(!t){close();return}
  let gr0=null;
  NM().listen(RP(),(path,m,gone)=>{if(!MP)return;MP.m=m;if(gone&&path==='/'){return}
   if(m.heart)onHeart(m.heart);
-  if(m.gr&&m.gr.n!==gr0){if(gr0!==null||true){if(gr0!==m.gr.n&&MP.live)MP.rebuy+=m.gr.amt||0}gr0=m.gr.n}
+  if(m.gr&&m.gr.n!==gr0){if(gr0!==null||true){if(gr0!==m.gr.n&&MP.live&&!MP.rebuy&&P[MP.G].stack<=0)MP.rebuy=m.gr.amt||0}gr0=m.gr.n}
   if(m.guest&&m.guest.left&&MP.live&&!MP.gone){MP.gone=true;msgFlash(`${MP.other.name}이가 나갔어요`);const g=P[MP.G];if(!inHand){g.out=true;g.stack=0;paint(g)}}
   if(m.guest&&!m.guest.left&&!MP.live){MP.other=Object.assign(who(m.guest.name),{buy:m.guest.buy||0});MP.live=true;gr0=m.gr?m.gr.n:null;unmodal();startHost(t)}});
 }
@@ -615,17 +627,18 @@ function gRender(st){
  MP.boardN=bd.length;
  paintPot();btn=GV(st.btn||0);placeDB();turnI=-1;P.forEach(p=>sEl(p.i).classList.toggle('turn',st.turn>=0&&p.i===GV(st.turn)));
  if(st.msg){if($('nhmsg').querySelector('b')?.textContent!==st.msg.t)msg(st.msg.t,st.msg.s)}else if(!$('nhmsg').textContent.startsWith('♥'))msg('');
- const me=ps[MP.G];if(me){MP.myStack=me.s||0;api().S.mpStack=MP.myStack;api().save()}
+ const me=ps[MP.G];if(me){MP.myStack=(me.s||0)>0?me.s:(MP.rb===2?MP.rbAmt:0);api().S.mpStack=MP.myStack;api().save()}
  {const p0=P[0],k=(p0.hole||[]).join()+'|'+board.join()+'|'+(p0.folded?1:0)+'|'+P.filter(q=>q.inh&&!q.folded).length;if(k!==MP.mik){MP.mik=k;clearTimeout(MP.mit);MP.mit=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(myInfo)},650)}}
  const nd=st.need;
  if(nd&&nd.d&&nd.s===MP.G&&nd.n!==MP.ans){MP.ans=nd.n;setTimeout(()=>pickDiscard().then(i=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a:{dx:i}}).catch(()=>{})}),400)}
  else if(nd&&!nd.d&&nd.s===MP.G&&nd.n!==MP.ans&&!meWait){MP.ans=nd.n;decideMe().then(a=>{if(MP)NM().req('PUT',RP()+'/ga',{n:nd.n,a}).catch(()=>{})})}
  else if((!nd||nd.s!==MP.G)&&meWait){meWait=null;$('nhctl').classList.add('off')}
+ if(me&&(me.s||0)>0&&MP.rb===2)MP.rb=0;
  if(me&&!st.inHand&&(me.s||0)<=0&&!MP.rb){MP.rb=1;gRebuy()}}
 function gRebuy(){const t=T;const amt=Math.min(t.buy,bal());
  modal(`<h3>칩이 다 떨어졌어요!</h3><div class="nhtb"><button id="mprb" style="background:linear-gradient(#3ad06a,#1a8a3a)" ${amt<t.bb*20?'disabled':''}>다시 바이인<small>${short(amt)}</small></button></div><button class="nhx" id="nhx">나가기</button>`);
  $('nhx').onclick=()=>{unmodal();close()};
- $('mprb').onclick=()=>{if(!MP)return;setBal(bal()-amt);MP.myStack+=amt;api().S.mpStack=MP.myStack;api().save();NM().req('PUT',RP()+'/gr',{n:Date.now(),amt}).catch(()=>{});unmodal();MP.rb=0;msg('바이인 완료','다음 판부터 참여해요');setTimeout(()=>msg(''),1600)}}
+ $('mprb').onclick=()=>{if(!MP)return;const b=$('mprb');if(b.disabled||MP.rb===2)return;b.disabled=true;MP.rb=2;MP.rbAmt=amt;setBal(bal()-amt);MP.myStack=amt;api().S.mpStack=amt;api().save();NM().req('PUT',RP()+'/gr',{n:Date.now(),amt}).catch(()=>{});unmodal();msg('바이인 완료','곧 다음 판이 시작돼요')}}
 
 css();
 window.NH={_P:()=>P,open,close,hostMP,joinMP,get card(){const k=K();return `<button class="gcard c-nh" data-ext="nh"><span class="rays"></span><span class="bdg">NEW</span><span class="hero nhhero"><span>${k.cardSVG('A','s')}</span><span>${k.cardSVG('K','h')}</span><span>${k.cardSVG('Q','d')}</span></span><b class="en" style="font-family:Bungee,sans-serif">NEW HOLD'EM</b><span class="kn">뉴홀덤</span><small>3장 받고 1장 버리기 · 히든카드 · 삥·따당·하프</small></button>`}};
