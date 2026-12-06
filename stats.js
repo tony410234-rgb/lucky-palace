@@ -110,7 +110,7 @@ function openStats(){const t=st();if(!t)return;const net=t.win-t.bet,rtp=t.bet?t
  $('streset').onclick=()=>{if(!confirm('통계를 처음부터 다시 셀까요? (업적·칭호는 그대로)'))return;const a=t.ach,ti=t.title,c=t.c;S().st={ach:a,title:ti,c:{played:c.played}};save();openStats()}}
 
 /* ---------- 배경음악 고르기 ---------- */
-const BGMS=[['lobby','기본 카지노','반짝반짝 메인 음악'],['love','스위트 러브','핑크 슬롯의 달달한 음악'],['bj','재즈 라운지','블랙잭 테이블 재즈'],['panda','판다 축제','신나는 동양풍'],['olympus','올림푸스','웅장한 신전'],['toad','황금 두꺼비','흥겨운 복 음악'],['vault','머니 볼트','경쾌한 금고 음악']];
+const BGMS=[['lobby','기본 카지노','반짝반짝 메인 음악'],['love','스위트 러브','핑크 슬롯의 달달한 음악'],['card','카드 파티','신나는 카드게임 음악'],['bj','재즈 라운지','느긋한 테이블 재즈'],['jk','짱깸뽀','중독성 오락실 음악'],['panda','판다 축제','신나는 동양풍'],['olympus','올림푸스','웅장한 신전'],['toad','황금 두꺼비','흥겨운 복 음악'],['vault','머니 볼트','경쾌한 금고 음악']];
 function openBgm(){const s=S();const cur=s.lobbyBgm||'lobby';
  const o=ov(`<h3>메인 배경음악</h3><p class="stsub">메인 화면에서 나오는 음악을 골라요 · 누르면 미리 들어볼 수 있어요</p><div class="bgml">${BGMS.map(b=>`<button class="bgmi ${b[0]===cur?'on':''}" data-b="${b[0]}"><i></i><b>${b[1]}</b><small>${b[2]}</small></button>`).join('')}</div>`);
  o.querySelector('.bgml').onclick=e=>{const b=e.target.closest('.bgmi');if(!b)return;s.lobbyBgm=b.dataset.b;save();const Au=A().AUDIO;Au.setLobby&&Au.setLobby(s.lobbyBgm);if(!Au.st.bgm){Au.set&&Au.set('bgm',true)}Au.play('lobby',true);o.querySelectorAll('.bgmi').forEach(x=>x.classList.toggle('on',x===b))}}

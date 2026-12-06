@@ -246,7 +246,7 @@ function dealerEl(){if(!document.getElementById('tydcss')){const s=document.crea
  return d}
 
 /* ================= 열기 / 닫기 ================= */
-function open(){A=window.TL_API;if(!A)return;if(!ui)build();if(!open.mp)MP=null;mpUI();solo();ui.classList.add('on');document.body.classList.add('bjon');try{A.AUDIO.play('bj')}catch(e){}
+function open(){A=window.TL_API;if(!A)return;if(!ui)build();if(!open.mp)MP=null;mpUI();solo();ui.classList.add('on');document.body.classList.add('bjon');try{A.AUDIO.play('card')}catch(e){}
  if(!shoe.length)newShoe();setBal(bal());seats.forEach(paintSeat);ctlBet();
  ui.querySelector('#bjs2 .bjbet').onclick=addBet;$('bjsnd').textContent=A.AUDIO.st.sfx?'🔊':'🔇';
  if(!open.once){open.once=1;msg('블랙잭 테이블','칩을 골라 내 자리에 베팅하고 딜!');setTimeout(()=>msg(''),2200)}

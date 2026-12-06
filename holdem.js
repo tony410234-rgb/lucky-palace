@@ -410,7 +410,7 @@ function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toas
   else{if(!tryClose.ok2){tryClose.ok2=1;api().toast('한 번 더 누르면 다이하고 나가요 (남은 칩은 돌려받아요)');setTimeout(()=>tryClose.ok2=0,2200);return}tryClose.ok2=0;p.folded=true}}
  close()}
 
-async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('bj')}catch(e){}
+async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('card')}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}
  $('hebal').textContent=fmt(bal());$('hesnd').textContent=A.AUDIO.st.sfx?'소리':'무음';gen++;
  if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
@@ -497,7 +497,7 @@ function msgFlash(t){const m=$('hemsg');const was=m.innerHTML,on=m.classList.con
 function modal(html){$('hemin').innerHTML=html;$('hemodal').classList.add('on')}
 const unmodal=()=>$('hemodal').classList.remove('on');
 
-async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('bj')}catch(e){}
+async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('card')}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('hebal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('heboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.hehole').innerHTML=''});myInfo();

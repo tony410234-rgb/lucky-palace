@@ -495,7 +495,7 @@ function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toas
   else{if(!tryClose.ok2){tryClose.ok2=1;api().toast('한 번 더 누르면 다이하고 나가요 (남은 칩은 돌려받아요)');setTimeout(()=>tryClose.ok2=0,2200);return}tryClose.ok2=0;p.folded=true}}
  close()}
 
-async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('bj')}catch(e){}
+async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('card')}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}
  $('npbal').textContent=fmt(bal());$('npsnd').textContent=A.AUDIO.st.sfx?'소리':'무음';gen++;
  if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
@@ -585,7 +585,7 @@ function msgFlash(t){const m=$('npmsg');const was=m.innerHTML,on=m.classList.con
 function modal(html){$('npmin').innerHTML=html;$('npmodal').classList.add('on')}
 const unmodal=()=>$('npmodal').classList.remove('on');
 
-function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('bj')}catch(e){}
+function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('card')}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('npbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('npboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nphole').innerHTML=''});myInfo();return true}
@@ -597,7 +597,7 @@ async function joinMP(me,code,room){if(!mpPrep())return;
   await NM().req('PUT',RP()+'/guest',{name:me,buy,at:Date.now()});
   STATS.ev('mp');$('npblind').textContent=`${t.name} · 앤티 ${short(t.sb)}`;msg('뉴포커 같이하기 입장!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}
-async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('bj')}catch(e){}
+async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('npon');try{A.AUDIO.play('card')}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('npbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('npboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nphole').innerHTML=''});myInfo();
