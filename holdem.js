@@ -194,7 +194,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  document.body.appendChild(el);ui=el;
  DL=K().dealerEl();DL.id='hety';el.insertBefore(DL,$('hepot'));{const o=DL.say;DL.say=(t,v=true)=>{o(t,v);evt({t:'dl',txt:t})}}
  $('heback').onclick=tryClose;
- $('hebgm').onclick=()=>{const A_=api(),Au=A_.AUDIO;A_.S.bgm=!Au.st.bgm;Au.init();Au.set('bgm',A_.S.bgm);if(A_.S.bgm)Au.play('card',true);A_.save();bgmLbl()};
+ $('hebgm').onclick=()=>{const A_=api(),Au=A_.AUDIO;A_.S.bgm=!Au.st.bgm;Au.init();Au.set('bgm',A_.S.bgm);if(A_.S.bgm)Au.play('jk',true);A_.save();bgmLbl()};
  $('hesnd').onclick=()=>{const Au=api().AUDIO;Au.set&&Au.set('sfx',!Au.st.sfx);$('hesnd').textContent=Au.st.sfx?'소리':'무음'};
  $('herk').onclick=()=>rankModal();
  $('heheart').onclick=sendHeart;
@@ -412,7 +412,7 @@ function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toas
  close()}
 
 function bgmLbl(){const e=$('hebgm');if(!e)return;const on=api().AUDIO.st.bgm;e.textContent=on?'음악':'음악 꺼짐';e.style.opacity=on?1:.6}
-async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
+async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('jk');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}
  $('hebal').textContent=fmt(bal());$('hesnd').textContent=A.AUDIO.st.sfx?'소리':'무음';bgmLbl();gen++;
  if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
@@ -499,7 +499,7 @@ function msgFlash(t){const m=$('hemsg');const was=m.innerHTML,on=m.classList.con
 function modal(html){$('hemin').innerHTML=html;$('hemodal').classList.add('on')}
 const unmodal=()=>$('hemodal').classList.remove('on');
 
-async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
+async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('heon');try{A.AUDIO.play('jk');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('hebal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('heboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.hehole').innerHTML=''});myInfo();

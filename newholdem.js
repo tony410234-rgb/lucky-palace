@@ -199,7 +199,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  document.body.appendChild(el);ui=el;
  DL=K().dealerEl();DL.id='nhty';el.insertBefore(DL,$('nhpot'));{const o=DL.say;DL.say=(t,v=true)=>{o(t,v);evt({t:'dl',txt:t})}}
  $('nhback').onclick=tryClose;
- $('nhbgm').onclick=()=>{const A_=api(),Au=A_.AUDIO;A_.S.bgm=!Au.st.bgm;Au.init();Au.set('bgm',A_.S.bgm);if(A_.S.bgm)Au.play('card',true);A_.save();bgmLbl()};
+ $('nhbgm').onclick=()=>{const A_=api(),Au=A_.AUDIO;A_.S.bgm=!Au.st.bgm;Au.init();Au.set('bgm',A_.S.bgm);if(A_.S.bgm)Au.play('jk',true);A_.save();bgmLbl()};
  $('nhsnd').onclick=()=>{const Au=api().AUDIO;Au.set&&Au.set('sfx',!Au.st.sfx);$('nhsnd').textContent=Au.st.sfx?'소리':'무음'};
  $('nhrk').onclick=()=>rankModal();
  $('nhheart').onclick=sendHeart;
@@ -440,7 +440,7 @@ function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toas
  close()}
 
 function bgmLbl(){const e=$('nhbgm');if(!e)return;const on=api().AUDIO.st.bgm;e.textContent=on?'음악':'음악 꺼짐';e.style.opacity=on?1:.6}
-async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
+async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('jk');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}
  $('nhbal').textContent=fmt(bal());$('nhsnd').textContent=A.AUDIO.st.sfx?'소리':'무음';bgmLbl();gen++;
  if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
@@ -530,7 +530,7 @@ function msgFlash(t){const m=$('nhmsg');const was=m.innerHTML,on=m.classList.con
 function modal(html){$('nhmin').innerHTML=html;$('nhmodal').classList.add('on')}
 const unmodal=()=>$('nhmodal').classList.remove('on');
 
-function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
+function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('jk');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('nhbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('nhboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nhhole').innerHTML=''});myInfo();return true}
@@ -542,7 +542,7 @@ async function joinMP(me,code,room){if(!mpPrep())return;
   await NM().req('PUT',RP()+'/guest',{name:me,buy,at:Date.now()});
   STATS.ev('mp');$('nhblind').textContent=`${t.name} · 앤티 ${short(t.sb)}`;msg('뉴홀덤 같이하기 입장!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}
-async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
+async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('jk');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('nhbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('nhboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nhhole').innerHTML=''});myInfo();
