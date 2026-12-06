@@ -725,6 +725,9 @@ async function miniSlot(b){
  pop.classList.remove('on');if(!fs)AUDIO.setIntense(false);return total;
 }
 const T_=(a,b)=>S.turbo?b:a;
+const HEARTSVG=U(`<svg viewBox="0 0 100 100"><defs><radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd0e6"/><stop offset=".5" stop-color="#ff4a8a"/><stop offset="1" stop-color="#b0105a"/></radialGradient></defs><path d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z" fill="url(#hg)" stroke="#fff" stroke-width="4"/><ellipse cx="30" cy="28" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 30 28)"/></svg>`);
+(()=>{const st=document.createElement('style');st.textContent=`.hb .hbi{width:min(84px,17vmin);height:min(84px,17vmin);object-fit:contain;filter:drop-shadow(0 4px 6px #0005)}.hb .hh0,.hb .hh2{width:min(60px,12vmin);height:min(60px,12vmin)}.hb .hh0{transform:rotate(-14deg)}.hb .hh2{transform:rotate(14deg)}.hb .hh1{animation:hbp 1s ease-in-out infinite alternate}@keyframes hbp{to{transform:scale(1.12)}}
+#pop.top{z-index:150!important}@media (max-height:480px){#pop .hcard{max-height:94vh;overflow:auto;padding-top:10px!important;padding-bottom:10px!important}#pop .hcard .hb .hbi{width:13vmin;height:13vmin}#pop .hcard .note{font-size:16px;margin:4px 0}#pop .hcard h3{margin:2px 0}}`;document.head.appendChild(st)})();
 async function heartBonus(b){
  const L=window.LOVE||{};const notes=L.notes&&L.notes.length?L.notes:['사랑해 💕'];
  await cinematic(0,{big:'LOVE',line:'HEART BONUS',sub:`${L.her||'소현'}만을 위한 하트 보너스 💕`,heart:1});
@@ -732,7 +735,7 @@ async function heartBonus(b){
  for(let i=0;i<3;i++){const d=document.createElement('div');d.className='giant';d.textContent='💖';d.style.fontSize='min(30vw,30vh)';d.style.left=(30+i*20)+'%';document.body.appendChild(d);d.animate([{transform:'translateY(-80vh) scale(.5) rotateY(0)'},{transform:'translateY(0) scale(1.1) rotateY(360deg)',offset:.6},{transform:'translateY(0) scale(1) rotateY(720deg)',opacity:1,offset:.85},{transform:'scale(0)',opacity:0}],{duration:1800,delay:i*200,easing:'cubic-bezier(.3,1.3,.5,1)'}).onfinish=()=>d.remove()}
  await sleep(1700);
  const mult=[10,15,20,30,50,77][wpick([[0,30],[1,25],[2,20],[3,13],[4,8],[5,4]])],v=mult*b;
- await popup(`<div class="hb" style="font-size:56px;font-family:${GAMES.EF}">💖💖💖</div><h3>${L.her||'소현'} 하트 보너스!</h3><div class="note">"${notes[Math.floor(Math.random()*notes.length)]}"</div><div class="prize">+${fmt(v)}</div><div class="sig" style="color:#fff">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">고마워 자기야 💕</button>`,{cls:'hcard',autoMs:auto?3000:0});
+ await popup(`<div class="hb">${[0,1,2].map(i=>`<img class="hbi hh${i}" alt="" src="${HEARTSVG}">`).join('')}</div><h3>${L.her||'소현'} 하트 보너스!</h3><div class="note">"${notes[Math.floor(Math.random()*notes.length)]}"</div><div class="prize">+${fmt(v)}</div><div class="sig" style="color:#fff">- ${L.owner||'태율랜드 주인장'} -</div><button class="go">고마워 자기야 💕</button>`,{cls:'hcard',autoMs:auto?3000:0});
  return v;
 }
 /* ---------- 보너스 무대 꾸미기 (v5.6) ---------- */
@@ -1127,8 +1130,8 @@ async function runBonus_(k,b){if(G&&BM2[G.id]&&k===BM[G.id]&&!window.__fixB){con
 .mem button .bk{background:repeating-linear-gradient(45deg,#ff7ab8 0 8px,#ff9ccb 8px 16px);border:3px solid #fff}
 .mem button .fr{background:#fff;border:3px solid #ffc0dc;transform:rotateY(180deg)}.mem button .fr img{width:70%}
 .mem button.up .bk{transform:rotateY(180deg)}.mem button.up .fr{transform:rotateY(0)}.mem button.ok .fr{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34d}
-.hilo{display:flex;gap:14px;align-items:center;justify-content:center}.hcard{width:min(20vmin,96px);aspect-ratio:.7;border-radius:12px;background:#fff;border:3px solid #ccc;display:grid;place-items:center;font:900 clamp(30px,10vmin,52px) Georgia;color:#c0102a;box-shadow:0 6px 0 #0006}
-.hcard.bk{background:repeating-linear-gradient(45deg,#2a4ad0 0 8px,#1a2a8a 8px 16px);color:transparent}.hcard.flip{animation:bxflip .35s}@keyframes bxflip{50%{transform:rotateY(90deg)}}
+.hilo{display:flex;gap:14px;align-items:center;justify-content:center}.hlcard{width:min(20vmin,96px);aspect-ratio:.7;border-radius:12px;background:#fff;border:3px solid #ccc;display:grid;place-items:center;font:900 clamp(30px,10vmin,52px) Georgia;color:#c0102a;box-shadow:0 6px 0 #0006}
+.hlcard.bk{background:repeating-linear-gradient(45deg,#2a4ad0 0 8px,#1a2a8a 8px 16px);color:transparent}.hlcard.flip{animation:bxflip .35s}@keyframes bxflip{50%{transform:rotateY(90deg)}}
 .catchz{position:relative;width:min(600px,100%);height:min(50vmin,260px);margin:0 auto;border-radius:14px;background:linear-gradient(#9ad8ff,#e8f6ff);overflow:hidden;touch-action:none}
 .catchz .bowl{position:absolute;bottom:4px;width:22%;height:16%;margin-left:-11%;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(#ffe36a,#c88a00);border:3px solid #6a4000}
 .catchz img,.catchz .bomb{position:absolute;width:32px;height:32px;margin-left:-16px}
@@ -1177,14 +1180,14 @@ async function bMemory(b){
 async function bHiLo(b){
  await bIntro('HI-LO','HIGH LOW BONUS','<b>금고 비밀번호 하이로우</b><br>다음 숫자가 <b>높을까 낮을까?</b> 맞힐수록 상금이 커져요<br>같은 숫자는 통과 · 틀리면 절반 · 언제든 받기');
  const LAD=[3,5,8,12,18,26,38,55,80,120],FACE=n=>n===1?'A':n===11?'J':n===12?'Q':n===13?'K':n;let cur=1+Math.floor(Math.random()*13),st=0,prize=0;
- bx('하이로우',`<div class="sladder" id="hl">${LAD.map((p,i)=>`<i class="${i===0?'nx':''}">${p}</i>`).join('')}</div><div class="hilo"><div class="hcard" id="hc">${FACE(cur)}</div><div class="hcard bk" id="hn">?</div></div><div class="prize" id="bxt">0</div><p id="bxm">다음 카드는?</p><div class="bxrow"><button class="bxbtn" id="hhi">▲ 높다</button><button class="bxbtn y" id="hlo">▼ 낮다</button><button class="bxbtn g" id="htk" disabled>받기</button></div>`);
+ bx('하이로우',`<div class="sladder" id="hl">${LAD.map((p,i)=>`<i class="${i===0?'nx':''}">${p}</i>`).join('')}</div><div class="hilo"><div class="hlcard" id="hc">${FACE(cur)}</div><div class="hlcard bk" id="hn">?</div></div><div class="prize" id="bxt">0</div><p id="bxm">다음 카드는?</p><div class="bxrow"><button class="bxbtn" id="hhi">▲ 높다</button><button class="bxbtn y" id="hlo">▼ 낮다</button><button class="bxbtn g" id="htk" disabled>받기</button></div>`);
  const lad=()=>{[...$('hl').children].forEach((x,i)=>{x.className=i<st?'on':i===st?'nx':''})};
  for(;;){const c=await new Promise(r=>{$('hhi').onclick=()=>r('h');$('hlo').onclick=()=>r('l');$('htk').onclick=()=>r('t')});if(c==='t')break;
   ['hhi','hlo','htk'].forEach(k=>$(k).disabled=true);sfx.drum(.5);await sleep(450);const nx=1+Math.floor(Math.random()*13),hn=$('hn');hn.classList.remove('bk');hn.classList.add('flip');hn.textContent=FACE(nx);AUDIO.sfx.flip&&AUDIO.sfx.flip();await sleep(400);
   const ok=nx===cur||(c==='h'?nx>cur:nx<cur);
   if(ok){prize=LAD[st];st++;lad();AUDIO.sfx.step(Math.min(9,st));burst(8+st*5);bTot(prize,b);$('bxm').textContent=nx===cur?'같은 숫자! 통과~':`정답! ${prize}배`;if(st>=LAD.length){sfx.jp();flash();break}}
   else{prize=Math.floor(prize/2)||2;AUDIO.sfx.fail();shake();bTot(prize,b);$('bxm').textContent='틀렸다… 상금 절반';await sleep(900);break}
-  await sleep(700);cur=nx;$('hc').textContent=FACE(cur);hn.className='hcard bk';hn.textContent='?';['hhi','hlo'].forEach(k=>$(k).disabled=false);$('htk').disabled=false}
+  await sleep(700);cur=nx;$('hc').textContent=FACE(cur);hn.className='hlcard bk';hn.textContent='?';['hhi','hlo'].forEach(k=>$(k).disabled=false);$('htk').disabled=false}
  ['hhi','hlo','htk'].forEach(k=>$(k).disabled=true);return bEnd(prize,b);
 }
 
@@ -1476,19 +1479,20 @@ async function remoteCheck(){
   }
  }finally{rBusy=false}
 }
-async function remoteApply(it){
+async function remoteApply(it){pop.classList.add('top');try{await remoteApply_(it)}finally{pop.classList.remove('top')}}
+async function remoteApply_(it){
  const L=window.LOVE||{},own=L.owner||'태율랜드 주인장';
  const esc=t=>String(t||'').replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]);
  if(it.t==='coins'){const a=Math.max(0,Math.min(1e9,+it.amt||0));if(!a)return;
   sfx.jp();flash();heartRain(30);
-  await popup(`<div class="hb">🎁</div><h3>주인장의 선물이 도착했어요!</h3>${it.msg?`<div class="note">"${esc(it.msg)}"</div>`:''}<div class="prize">+${fmt(a)}</div><div class="sig" style="color:#fff">- ${own} -</div><button class="go">고마워 자기야 💕</button>`,{cls:'hcard'});
+  await popup(`<div class="hb"><img class="hbi" alt="" src="${IURL('🎁')}"></div><h3>주인장의 선물이 도착했어요!</h3>${it.msg?`<div class="note">"${esc(it.msg)}"</div>`:''}<div class="prize">+${fmt(a)}</div><div class="sig" style="color:#fff">- ${own} -</div><button class="go">고마워 자기야 💕</button>`,{cls:'hcard'});
   S.bal+=a;save();renderBal(true);try{shower(true);sfx.pile();setTimeout(()=>shower(false),2600)}catch(e){}
  }else if(it.t==='msg'){AUDIO.sfx.heart();heartRain(36);
-  await popup(`<div class="hb">💌</div><h3>주인장의 편지</h3><div class="note">"${esc(it.msg)}"</div><div class="sig" style="color:#fff">- ${own} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'hcard'});
+  await popup(`<div class="hb"><img class="hbi" alt="" src="${IURL('💌')}"></div><h3>주인장의 편지</h3><div class="note">"${esc(it.msg)}"</div><div class="sig" style="color:#fff">- ${own} -</div><button class="go">나도 사랑해 💕</button>`,{cls:'hcard'});
  }else if(it.t==='jkwin'){S.jkWin=Math.max(.1,Math.min(.95,+it.val||.51));save();
  }else if(it.t==='luck'){S.luck=Math.max(.5,Math.min(20,+it.val||1));save();
  }else if(it.t==='setbal'){S.bal=Math.max(0,Math.min(1e12,+it.val||0));save();renderBal(true);
-  if(it.msg)await popup(`<div class="hb">💰</div><h3>잔액이 새로 설정됐어요</h3><div class="note">"${esc(it.msg)}"</div><div class="prize">${fmt(S.bal)}</div><button class="go">확인</button>`,{cls:'hcard'});
+  if(it.msg)await popup(`<div class="hb"><img class="hbi" alt="" src="${IURL('💰')}"></div><h3>잔액이 새로 설정됐어요</h3><div class="note">"${esc(it.msg)}"</div><div class="prize">${fmt(S.bal)}</div><button class="go">확인</button>`,{cls:'hcard'});
  }else if(it.t==='force'){if(it.val==='bonusA'||it.val==='bonusB'){window.__bonusPick=it.val.slice(-1);force='bonus'}else if(/^jk/.test(it.val)){window.JK&&JK.force(it.val.slice(2))}else if(it.val==='respin'){const P=GAMES.byId.panda;if(P)P.forceTrig=['L','U','P']}else if(it.val==='vault'){const V=GAMES.byId.vault;if(V)V.forceBurst=['g','p','r'][Math.floor(Math.random()*3)]}else if(FORCE[it.val])force=it.val;
  }
 }
@@ -1500,7 +1504,7 @@ function loveCard(){const L=window.LOVE||{};const notes=L.notes&&L.notes.length?
  if(L.since){const d=Math.floor((Date.now()-new Date(L.since+'T00:00:00+09:00'))/864e5)+1;$('dday').textContent=d>0?`우리 D+${d}`:''}
  if(L.her)$('vip').textContent=`VIP ${L.her}님 전용 카지노`;try{STATS.setTitle()}catch(e){}}
 loveCard();
-(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.9.4'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
+(()=>{const v=document.createElement('div');v.id='ver';v.textContent='v5.9.5'+(location.protocol==='file:'?' · 오프라인':'');v.style.cssText='position:fixed;left:6px;bottom:4px;font:11px sans-serif;color:#fff8;z-index:5;pointer-events:none';document.body.appendChild(v);const f=()=>v.style.display=document.body.dataset.g==='lobby'?'':'none';new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['data-g']});f()})();
 /* ---------- 오늘의 기분 (하루 한 번, 수정 불가) ---------- */
 const MOODS=[
  {k:'happy',n:'행복해',c:'#ffd34d',r:'소현이가 행복하면 나도 행복해!',f:'<path d="M30 44q20 22 40 0" stroke="#6a3a00" stroke-width="5" fill="#fff" stroke-linecap="round"/><path d="M30 36q5-8 10 0M60 36q5-8 10 0" stroke="#6a3a00" stroke-width="5" fill="none" stroke-linecap="round"/>'},
