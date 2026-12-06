@@ -184,7 +184,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  <rect x="40" y="40" width="920" height="420" rx="210" fill="url(#nhg)"/><rect x="70" y="70" width="860" height="360" rx="180" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>
  <text x="500" y="330" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="34" fill="#fff" opacity=".13" letter-spacing="6">TAEYUL NEW HOLD'EM</text>
  <text x="500" y="362" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#fff" opacity=".12" letter-spacing="4">3 CARDS · DISCARD 1 · HIDDEN CARD</text></svg>
- <div class="nhtop"><button id="nhback">‹ 나가기</button><div class="nhbal"><i>G</i><b id="nhbal">0</b></div><button id="nhsnd">소리</button><button id="nhrk">족보표</button><button id="nhheart" style="display:none;background:linear-gradient(#ff8ac0,#e0357e);font-size:clamp(14px,2.4cqw,24px);padding:.15em .7em">♥</button><span class="nhblind" id="nhblind"></span></div>
+ <div class="nhtop"><button id="nhback">‹ 나가기</button><div class="nhbal"><i>G</i><b id="nhbal">0</b></div><button id="nhsnd">소리</button><button id="nhbgm">음악</button><button id="nhrk">족보표</button><button id="nhheart" style="display:none;background:linear-gradient(#ff8ac0,#e0357e);font-size:clamp(14px,2.4cqw,24px);padding:.15em .7em">♥</button><span class="nhblind" id="nhblind"></span></div>
  <div id="nhpot"><img alt="" src="${api().U(K().chipSVG(10000))}"><b id="nhpv">POT 0</b></div>
  <div id="nhboard">${'<div class="slot"></div>'.repeat(5)}</div>
  ${[0,1,2,3,4].map(i=>`<div class="nhs ${i?'':'me'}" id="nhs${i}" style="left:${SEAT[i][0]}%;top:${SEAT[i][1]}%"><div class="nhhole"></div><div class="nhbox"><img alt="" src="${api().U(i?AIP()[i-1].av:AV('#ffe4d0','#4a2a1a','#ff6ab0','girl'))}"><div><b>${i?AIP()[i-1].name:her}</b><span class="nhstk">0</span></div></div><div class="nhact"></div><div class="nhsd"></div></div>
@@ -199,6 +199,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  document.body.appendChild(el);ui=el;
  DL=K().dealerEl();DL.id='nhty';el.insertBefore(DL,$('nhpot'));{const o=DL.say;DL.say=(t,v=true)=>{o(t,v);evt({t:'dl',txt:t})}}
  $('nhback').onclick=tryClose;
+ $('nhbgm').onclick=()=>{const A_=api(),Au=A_.AUDIO;A_.S.bgm=!Au.st.bgm;Au.init();Au.set('bgm',A_.S.bgm);if(A_.S.bgm)Au.play('card',true);A_.save();bgmLbl()};
  $('nhsnd').onclick=()=>{const Au=api().AUDIO;Au.set&&Au.set('sfx',!Au.st.sfx);$('nhsnd').textContent=Au.st.sfx?'소리':'무음'};
  $('nhrk').onclick=()=>rankModal();
  $('nhheart').onclick=sendHeart;
@@ -438,9 +439,10 @@ function tryClose(){const p=P[0];if(TOUR&&!tryClose.tq){tryClose.tq=1;api().toas
   else{if(!tryClose.ok2){tryClose.ok2=1;api().toast('한 번 더 누르면 다이하고 나가요 (남은 칩은 돌려받아요)');setTimeout(()=>tryClose.ok2=0,2200);return}tryClose.ok2=0;p.folded=true}}
  close()}
 
-async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card')}catch(e){}
+function bgmLbl(){const e=$('nhbgm');if(!e)return;const on=api().AUDIO.st.bgm;e.textContent=on?'음악':'음악 꺼짐';e.style.opacity=on?1:.6}
+async function open(){A=window.TL_API;if(!A)return;if(!ui)build();MP=null;TOUR=null;mpUI();refundMP();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}
- $('nhbal').textContent=fmt(bal());$('nhsnd').textContent=A.AUDIO.st.sfx?'소리':'무음';gen++;
+ $('nhbal').textContent=fmt(bal());$('nhsnd').textContent=A.AUDIO.st.sfx?'소리':'무음';bgmLbl();gen++;
  if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  const S=A.S;if(S.nhStack>0)await seat(TABLES.find(t=>t.id===S.nhTable)||TABLES[0],S.nhStack);
  else{P[0].stack=0;P.forEach(paint);const t=await buyModal(false,true);if(!t){close();return}if(t.id==='tour'){startTour();return}await seat(t)}
@@ -528,7 +530,7 @@ function msgFlash(t){const m=$('nhmsg');const was=m.innerHTML,on=m.classList.con
 function modal(html){$('nhmin').innerHTML=html;$('nhmodal').classList.add('on')}
 const unmodal=()=>$('nhmodal').classList.remove('on');
 
-function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card')}catch(e){}
+function mpPrep(){A=window.TL_API;if(!A)return false;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('nhbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('nhboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nhhole').innerHTML=''});myInfo();return true}
@@ -540,7 +542,7 @@ async function joinMP(me,code,room){if(!mpPrep())return;
   await NM().req('PUT',RP()+'/guest',{name:me,buy,at:Date.now()});
   STATS.ev('mp');$('nhblind').textContent=`${t.name} · 앤티 ${short(t.sb)}`;msg('뉴홀덤 같이하기 입장!',`${MP.other.name}이가 시작하길 기다리는 중…`);
   NM().listen(RP(),guestOn)}
-async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card')}catch(e){}
+async function openMP(){A=window.TL_API;if(!A)return;if(!ui)build();ui.classList.add('on');document.body.classList.add('nhon');try{A.AUDIO.play('card');bgmLbl()}catch(e){}
  try{window.TLApp&&TLApp.orient('landscape')}catch(e){}refund();gen++;MP=null;mpUI();
  $('nhbal').textContent=fmt(bal());if(!P.length)P=[0,1,2,3,4].map(i=>({i,stack:0,hole:[],ai:null,tight:.5,aggr:.5,bluff:.2}));
  [...$('nhboard').children].forEach(s=>s.innerHTML='');P.forEach(p=>{p.hole=[];p.inh=false;p.folded=false;sEl(p.i).querySelector('.nhhole').innerHTML=''});myInfo();

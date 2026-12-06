@@ -236,7 +236,8 @@ function playStep(sIdx,t,sp){
  const L=th.lead;
  for(const n of song.mel[b])if(n[0]===i)osc(SG||bgmG,{f:mf(root+L.oct+n[1]),t,d:sp*n[2]*.95,type:L.wave,v:L.v,a:.01,cut:L.cut||0});
 }
-function sched(){
+let lastRes=0;function sched(){
+ if(ac&&song&&ac.state!=='running'&&!document.hidden){const n=Date.now();if(n-lastRes>1500){lastRes=n;ac.resume().catch(()=>{})}}
  if(!ac||!song||ac.state!=='running')return;
  const th=song.th,sp=60/(th.bpm*(intense?1.12:1))/4;
  if(nextT<ac.currentTime)nextT=ac.currentTime+.03;
@@ -257,5 +258,5 @@ function setMix(m){MX=m;if(!ac)return;if(st.bgm)bgmG.gain.setTargetAtTime(.36*MX
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else ac.resume().catch(()=>{})});
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>init(),{passive:true}));
 function setGame(id){GPF=GP[id]||[600,'triangle',2]}
-return {init,setMix,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,setGame,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
+return {dbg:()=>({cur,on:!!timer,state:ac&&ac.state,g:bgmG&&bgmG.gain.value,sg:SG&&SG.gain.value,bgm:st.bgm,mx:MX}),init,setMix,sfx,tone,play,stop,setIntense,set,st,duck,setLobby,setGame,voice:k=>{try{(VO[k]||VO.boing)()}catch(e){}}};
 })();
