@@ -32,6 +32,8 @@ const FACE=m=>{const eyes={idle:`<circle cx="38" cy="46" r="7" fill="#7affd4"/><
  <ellipse cx="24" cy="66" rx="6" ry="3.5" fill="#ff6a9a" opacity=".55"/><ellipse cx="86" cy="66" rx="6" ry="3.5" fill="#ff6a9a" opacity=".55"/><path d="M22 28q6-4 14-3" stroke="#fff" stroke-width="3" opacity=".25" fill="none" stroke-linecap="round"/></svg>`};
 const MEDAL=`<svg viewBox="0 0 40 40"><defs><radialGradient id="mg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd34d"/><stop offset="1" stop-color="#c88a00"/></radialGradient></defs><circle cx="20" cy="20" r="18" fill="url(#mg)" stroke="#8a5a00" stroke-width="2.5"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#fff6c0" stroke-width="2" opacity=".8"/><text x="20" y="25" text-anchor="middle" font-size="13" font-weight="900" font-family="Arial" fill="#9a6400">TL</text><path d="M9 13q4-6 11-7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
 const URL_=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+let MPNG=null;const mU=()=>MPNG||URL_(MEDAL);
+(()=>{try{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=72;c.getContext('2d').drawImage(im,0,0,72,72);MPNG=c.toDataURL('image/png')}catch(e){}};im.src=URL_(MEDAL)}catch(e){}})();
 
 /* ---------- 배당 램프 (16개 원형) ---------- */
 const RING=[1,2,1,4,1,2,7,1,2,1,4,1,20,2,1,7];
@@ -71,12 +73,12 @@ function css(){const s=document.createElement('style');s.textContent=`
 .jkpanel{position:relative;background:linear-gradient(160deg,#2a5af0,#1636c0 60%,#0f2a9a);border-radius:6px;padding:8px 8px 8px;border:3px solid #0a1a60;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:inset 0 0 0 2px #5a8aff55}
 .jkpanel .sc{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9a9aa8 60%,#55555e);box-shadow:0 1px 2px #000a}
 .jkwheel{flex:none;width:96%;position:relative}
-.jkwheel svg{width:100%;display:block;overflow:visible}
+.jkwheel svg{width:100%;display:block;overflow:visible}.jkwv{position:relative}.jkwv .jkov,#jkled{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.jkwv .jkov{overflow:visible;will-change:transform}#jkled{will-change:transform}
 .jkttl{display:block;text-align:center;margin:-2px 0 4px;font:400 clamp(22px,8.4cqw,38px) 'Black Han Sans',sans-serif;color:#ff2a3a;-webkit-text-stroke:1.5px #fff;text-shadow:0 3px 0 #800010;letter-spacing:.02em;}.jkttl small{font:400 11px Jua,sans-serif;color:#fff;-webkit-text-stroke:0;text-shadow:none;margin-left:6px;vertical-align:middle}
-.ws{transition:fill .05s}.ws.on{fill:#fff36a!important;filter:url(#jkglow)}.ws.fin{animation:jkfin .25s steps(1) infinite}@keyframes jkfin{50%{fill:#ff9a2a}}
+.ws{transition:fill .05s}.ws.on{fill:#fff36a!important;stroke:#fff8b0;stroke-width:2.2px}.ws.fin{animation:jkfin .25s steps(1) infinite}@keyframes jkfin{50%{fill:#ff9a2a}}
 .wl{transition:fill .1s}.wl.on{animation:jkres .3s steps(1) infinite}@keyframes jkres{50%{filter:brightness(1.7) drop-shadow(0 0 4px #fff)}}
 .whi circle{transition:filter .1s}.whi.on circle{filter:brightness(1.4) drop-shadow(0 0 5px #fff)}
-.dt{fill:#2a5a34}.dt.on{fill:#ff2a2a;filter:url(#jkdot)}
+.dt{fill:#2a5a34}.dt.on{fill:#ff3a3a;stroke:#ff2a2a66;stroke-width:1.6px}
 /* 동전기 */
 .jkside{width:100%;display:flex;gap:5px;align-items:stretch}
 .jkmech{position:relative;background:linear-gradient(90deg,#9a9aa4,#e8e8ee 30%,#c8c8d0 60%,#8a8a94);border-radius:6px;border:2px solid #55555e;padding:4px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:0 0 17%;cursor:pointer;box-shadow:inset 0 0 0 2px #fff6,0 3px 6px #0008}
@@ -97,7 +99,7 @@ function css(){const s=document.createElement('style');s.textContent=`
 .jkled b{display:block;font:900 clamp(18px,6cqw,26px) 'Courier New',monospace;color:#ff2a2a;text-shadow:0 0 8px #f00;margin-top:6px}
 .jkled em{display:block;font-style:normal;font:400 9px Jua,sans-serif;color:#ffb0b0}
 .jkmsg{margin-top:6px;background:#000;border:2px solid #0a1a60;border-radius:5px;padding:3px 0;overflow:hidden;white-space:nowrap}
-.jkmsg span{display:inline-block;font:900 clamp(12px,4cqw,18px) 'Courier New',monospace;color:#ff3a3a;text-shadow:0 0 8px #ff2a2a;padding-left:100%;animation:jkscroll 7s linear infinite}
+.jkmsg span{display:inline-block;font:900 clamp(12px,4cqw,18px) 'Courier New',monospace;color:#ff3a3a;text-shadow:0 0 8px #ff2a2a;padding-left:100%;animation:jkscroll 7s linear infinite;will-change:transform}
 .jkmsg.st span{padding-left:0;animation:jkblink .5s steps(1) infinite;display:block;text-align:center}@keyframes jkscroll{to{transform:translateX(-100%)}}@keyframes jkblink{50%{opacity:.3}}
 /* 버튼 단 */
 .jkdeck{background:linear-gradient(#2a5af0,#1636c0);margin:0 -10px;padding:10px 14px 30px;border-top:3px solid #0a1a60;border-bottom:6px solid #0a1a60;display:flex;justify-content:space-around;gap:10px;box-shadow:0 6px 10px #0008}
@@ -140,7 +142,7 @@ function wheelSVG(){
  const HI=[['s',0,'#e8203a'],['p',90,'#2a6ae0'],['r',270,'#ffd23a']];
  let s=`<svg viewBox="-4 -4 208 208"><defs><filter id="jkglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <filter id="jkdot" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
- <circle cx="100" cy="100" r="100" fill="#8ee07a" stroke="#0a1a60" stroke-width="2"/>`;
+ <circle cx="100" cy="100" r="100" fill="#8ee07a" stroke="#0a1a60" stroke-width="2"/>`;let ov='';
  /* 번개 무늬 */
  for(let k=0;k<12;k++){const a=k*30+15;const [x1,y1]=pt(98.5,a-2),[x2,y2]=pt(93,a+2),[x3,y3]=pt(89.5,a-1.5),[x4,y4]=pt(84.5,a+2);s+=`<path d="M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}L${x4} ${y4}" stroke="#fff" stroke-width="2" fill="none" opacity=".75"/>`}
  RES.forEach(([k,a1,a2,t,bg,fg],n)=>{const bot=a1>90&&a2<270;s+=`<g class="wl" data-r="${k}"><path d="${sector(84,99,a1,a2)}" fill="${bg}" stroke="#fff" stroke-width="1.5"/><path id="jka${n}" d="${arcP(bot?98.6:86.5,a1,a2,bot)}" fill="none"/>
@@ -149,12 +151,14 @@ function wheelSVG(){
  /* 숫자 링 */
  s+=`<circle cx="100" cy="100" r="83" fill="#fff" stroke="#0a1a60" stroke-width="1.5"/>`;
  for(let i=0;i<N;i++){const a1=i*360/N-360/N/2,a2=a1+360/N,v=RING[i];
-  s+=`<path class="ws" data-i="${i}" d="${sector(65.5,82.5,a1+.6,a2-.6)}" fill="${i%2?'#f6f6ee':'#2fb04a'}"/>
+  s+=`<path d="${sector(65.5,82.5,a1+.6,a2-.6)}" fill="${i%2?'#f6f6ee':'#2fb04a'}"/>`;
+  ov+=`<path class="ws" data-i="${i}" d="${sector(65.5,82.5,a1+.6,a2-.6)}" fill="#0000"/>
   <text transform="rotate(${i*360/N} 100 100)" x="100" y="${100-69.5}" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-style="italic" font-size="${v>=20?10:12}" fill="#e8203a" stroke="#fff" stroke-width=".8" pointer-events="none">${v}</text>`}
  /* 가운데 LED */
  s+=`<circle cx="100" cy="100" r="65" fill="#c8ccd8" stroke="#0a1a60" stroke-width="1.5"/><circle cx="100" cy="100" r="62.5" fill="#0c3218"/>`;
- s+=DOTG.map(([x,y],n)=>`<circle class="dt" data-n="${n}" cx="${100+x}" cy="${100+y}" r="2.15"/>`).join('');
- s+=`<ellipse cx="80" cy="70" rx="24" ry="8" fill="#fff" opacity=".07" transform="rotate(-30 86 76)"/></svg>`;return s}
+ 
+ s+=`</svg>`;
+ return `<div class="jkwv">${s}<canvas id="jkled"></canvas><svg class="jkov" viewBox="-4 -4 208 208">${ov}<ellipse cx="80" cy="70" rx="24" ry="8" fill="#fff" opacity=".07" transform="rotate(-30 86 76)"/></svg></div>`}
 /* 손 모양을 점 그림으로 변환 */
 const DOTS={};
 function rasterHands(){for(const k of ['s','r','p']){const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.drawImage(im,0,0,200,200);const d=g.getImageData(0,0,200,200).data;
@@ -204,9 +208,15 @@ function msg(t,st){const m=$('jkmsg');m.className='jkmsg'+(st?' st':'');m.innerH
 function face(m){const r={sad:'w',wow:'d',laugh:'l'}[m]||null;ui.querySelectorAll('.wl').forEach(g=>g.classList.toggle('on',g.dataset.r===r))}
 function pick(k){ui.querySelectorAll('.whi').forEach(g=>g.classList.toggle('on',g.dataset.h===k))}
 let DT=null;
-function hands(k){if(!DT)DT=[...ui.querySelectorAll('.dt')];const st=k&&DOTS[k];DT.forEach((d,n)=>{const on=!!(st&&st.has(n));if(d._on!==on){d._on=on;d.classList.toggle('on',on)}})}
+let LEDON=null,LEDC=null;addEventListener('resize',()=>{if(ui&&ui.classList.contains('on'))setTimeout(()=>ledDraw(LEDON),120)});
+function ledDraw(set){LEDON=set;let c=LEDC;if(!c||!c.isConnected){c=LEDC=ui&&ui.querySelector('#jkled');if(!c)return}
+ const w=c.clientWidth;if(!w)return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(w*dpr);if(c.width!==W){c.width=c.height=W}
+ const g=c.getContext('2d'),k=W/208;g.clearRect(0,0,W,W);const r=2.15*k;
+ g.fillStyle='#2a5a34';g.beginPath();DOTG.forEach(([x,y],n)=>{if(set===true||(set&&set.has(n)))return;const px=(104+x)*k,py=(104+y)*k;g.moveTo(px+r,py);g.arc(px,py,r,0,6.2832)});g.fill();
+ if(set){g.fillStyle='#ff3a3a';g.shadowColor='#ff2a2a';g.shadowBlur=3*k;g.beginPath();DOTG.forEach(([x,y],n)=>{if(!(set===true||set.has(n)))return;const px=(104+x)*k,py=(104+y)*k;g.moveTo(px+r*1.1,py);g.arc(px,py,r*1.1,0,6.2832)});g.fill();g.shadowBlur=0}}
+function hands(k){const st=k&&DOTS[k];ledDraw(st||null)}
 let WS=null;
-function lamps(i,fin){if(!WS)WS=[...ui.querySelectorAll('.ws')];WS.forEach((l,j)=>{l.classList.toggle('on',j===i||(Array.isArray(i)&&i.includes(j)));l.classList.toggle('fin',!!fin&&j===i)})}
+function lamps(i,fin){if(!WS||!WS[0]||!WS[0].isConnected)WS=[...ui.querySelectorAll('.ws')];WS.forEach((l,j)=>{const on=j===i||(Array.isArray(i)&&i.includes(j)),fi=!!fin&&j===i;if(l._on!==on){l._on=on;l.classList.toggle('on',on)}if(l._fi!==fi){l._fi=fi;l.classList.toggle('fin',fi)}})}
 function opt(){$('jkdbl').disabled=!(phase==='won'&&dbl<5);$('jktake').disabled=phase!=='won';$('jkout').disabled=busy||phase==='dbl'||(cred<=0&&win<=0)}
 function blinkBtns(on){ui.querySelectorAll('.jkbt').forEach(b=>b.classList.toggle('blink',on))}
 
@@ -272,12 +282,12 @@ const FONT={'0':['.##.','#..#','#..#','#..#','#..#','#..#','.##.'],'1':['..#.','
 function ledNum(v){const t=String(v),sc=t.length>2?1:2,w=t.length*4*sc+(t.length-1)*sc,h=7*sc,ox=Math.round(11-w/2+.01),oy=Math.round(11-h/2);const set=new Set();
  [...t].forEach((ch,c)=>{const g=FONT[ch]||FONT['0'];g.forEach((row,y)=>[...row].forEach((b,x)=>{if(b!=='#')return;for(let a=0;a<sc;a++)for(let d=0;d<sc;d++){const n=IDX[(ox+c*(4*sc+sc)+x*sc+a)+','+(oy+y*sc+d)];if(n!=null)set.add(n)}}))});return set}
 function ledStar(k){const set=new Set();DOTG.forEach(([x,y],n)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);const rr=35+19*Math.cos(5*(a+k));if(Math.abs(r-rr)<3.8||(k%2&&r<4))set.add(n)});return set}
-function ledSet(set){if(!DT)DT=[...ui.querySelectorAll('.dt')];DT.forEach((d,n)=>{const on=set===true||!!(set&&set.has(n));if(d._on!==on){d._on=on;d.classList.toggle('on',on)}})}
+function ledSet(set){ledDraw(set||null)}
 const TIER=v=>v>=20?{t:'JACKPOT',c:['#ff3a8a','#ffd34d','#7affd4','#ff6ad8'],ms:4600,n:90,say:'잭팟! 대박이다!'}:v>=7?{t:'SUPER WIN',c:['#ff6a2a','#ffe36a','#ff3a5a'],ms:3600,n:60,say:'슈퍼 윈! 칠 배!'}:v>=4?{t:'BIG WIN',c:['#ffb02a','#fff36a','#ff8a2a'],ms:2800,n:40,say:'빅 윈!'}:{t:'WIN!',c:['#ffd34d','#fff6c0'],ms:1900,n:18,say:''};
 function fxCss(){if(fxCss.d)return;fxCss.d=1;const s=document.createElement('style');s.textContent=`
 #jkfx{position:fixed;inset:0;z-index:80;display:grid;place-items:center;pointer-events:auto;overflow:hidden}
 #jkfx .bg{position:absolute;inset:0;background:radial-gradient(circle,#0000 20%,#000c 75%);animation:jkfin1 .3s ease-out}
-#jkfx .ray{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(var(--c1) 0 9deg,#0000 9deg 18deg);opacity:.35;animation:jkrot 6s linear infinite,jkfin1 .4s ease-out;mix-blend-mode:screen}
+#jkfx .ray{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(var(--c1) 0 9deg,#0000 9deg 18deg);opacity:.35;animation:jkrot 6s linear infinite,jkfin1 .4s ease-out;will-change:transform}
 @keyframes jkrot{to{transform:rotate(360deg)}}@keyframes jkfin1{from{opacity:0}}
 #jkfx .fl{position:absolute;inset:0;background:#fff;animation:jkfl .5s ease-out forwards}@keyframes jkfl{from{opacity:.95}to{opacity:0}}
 #jkfx .box{position:relative;text-align:center;margin-top:-14vh}
@@ -286,10 +296,10 @@ function fxCss(){if(fxCss.d)return;fxCss.d=1;const s=document.createElement('sty
 #jkfx .xv{display:inline-block;margin-top:10px;padding:2px 18px;border-radius:30px;background:linear-gradient(#ff4a6a,#c0102a);border:3px solid #fff;font:900 clamp(26px,8vw,40px) Arial;color:#fff;text-shadow:0 2px 0 #600;animation:jkpop .5s .35s cubic-bezier(.2,1.8,.4,1) both}
 #jkfx .amt{display:block;margin-top:12px;font:900 clamp(30px,10vw,56px) 'Courier New',monospace;color:#ff2a2a;background:#000d;border:3px solid #ffd34d;border-radius:12px;padding:4px 16px;text-shadow:0 0 12px #f00,0 0 2px #fff;animation:jkpop .5s .5s both}
 #jkfx .sk{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font:400 13px Jua,sans-serif;color:#fff9}
-#jkfx .md{position:absolute;width:34px;height:34px;left:50%;top:100%;pointer-events:none}
+#jkfx .md{position:absolute;width:34px;height:34px;left:50%;top:100%;pointer-events:none;will-change:transform}
 #jkfx .sp{position:absolute;width:10px;height:10px;pointer-events:none;background:radial-gradient(#fff,var(--c2) 40%,#0000 70%);border-radius:50%}
 .jkcab.shk{animation:jkshk .45s linear}@keyframes jkshk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,3px)}}
-.ws.allon{fill:#fff36a!important;filter:url(#jkglow)}`;document.head.appendChild(s)}
+.ws.allon{fill:#fff36a!important;stroke:#fff8b0;stroke-width:2.2px}`;document.head.appendChild(s)}
 function fanfare(v){const big=v>=7,base=big?523:659;const seq=big?[0,4,7,12,7,12,16,19,24]:[0,4,7,12];seq.forEach((s,i)=>tone(base*2**(s/12),.14,i*.09,'square',.06));
  if(big)[0,4,7,12].forEach((s,i)=>tone(base*2**(s/12),.6,seq.length*.09+.05,'square',.04));
  if(v>=20)setTimeout(()=>[12,16,19,24,28,31,36].forEach((s,i)=>tone(base*2**(s/12),.12,i*.07,'square',.05)),1400)}
@@ -300,7 +310,7 @@ async function bigWin(v,amt,label){fxCss();const T=label?{...TIER(v>=8?7:v>=4?4:
  ui.querySelector('.jkcab').classList.remove('shk');void ui.offsetWidth;if(v>=4)ui.querySelector('.jkcab').classList.add('shk');
  fanfare(v);sfx('jjr',v>=4?1:0);if(v>=7)setTimeout(()=>sfx('jp'),250);if(v>=4)setTimeout(()=>sfx('pile'),500);if(T.say)say(T.say);
  /* 메달 분수 */
- const W=innerWidth,H=innerHeight,MU=URL_(MEDAL);let alive=true;
+ const W=innerWidth,H=innerHeight,MU=mU();let alive=true;
  const shoot=()=>{if(!alive)return;const m=document.createElement('img');m.className='md';m.src=MU;fx.appendChild(m);const dx=(Math.random()-.5)*W*.9,up=H*(.55+Math.random()*.4),rot=(Math.random()-.5)*1080,sz=.6+Math.random()*.7;
   m.animate([{transform:`translate(-50%,0) scale(${sz}) rotate(0)`},{transform:`translate(calc(-50% + ${dx*.6}px),${-up}px) scale(${sz}) rotate(${rot/2}deg)`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),40px) scale(${sz}) rotate(${rot}deg)`}],{duration:1400+Math.random()*700,easing:'cubic-bezier(.2,.6,.6,1)',fill:'forwards'}).onfinish=()=>m.remove()};
  const spark=()=>{if(!alive)return;const p=document.createElement('i');p.className='sp';p.style.left=Math.random()*100+'%';p.style.top=Math.random()*70+'%';fx.appendChild(p);p.animate([{transform:'scale(0)',opacity:1},{transform:'scale(2.4)',opacity:0}],{duration:600}).onfinish=()=>p.remove()};
@@ -319,7 +329,7 @@ async function takeWin(){if(phase!=='won'||busy)return;busy=true;opt();const n=w
 /* 짜르르륵 메달 쏟아짐 */
 async function zzz(cnt){sfx('pile');for(let i=0;i<cnt;i++){medal(i);if(i%2===0)sfx('clink',2,.03,.045);if(i%6===0)noiseRattle();await sleep(i<8?28:18)}}
 function noiseRattle(){for(let j=0;j<5;j++)tone(2600+Math.random()*1800,.025,j*.012,'square',.018)}
-function medal(){const t=$('jktray');const m=document.createElement('img');m.className='jkmd';m.src=URL_(MEDAL);const x=10+Math.random()*80;m.style.left=x+'%';m.style.top='-26px';t.appendChild(m);
+function medal(){const t=$('jktray');const m=document.createElement('img');m.className='jkmd';m.src=mU();const x=10+Math.random()*80;m.style.left=x+'%';m.style.top='-26px';t.appendChild(m);
  m.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*30}px,${40+Math.random()*20}px) rotate(${Math.random()*540}deg)`}],{duration:300+Math.random()*160,easing:'cubic-bezier(.45,0,.85,1.5)',fill:'forwards'});
  const ms=t.querySelectorAll('.jkmd');if(ms.length>90)ms[0].remove()}
 async function cashOut(){if(busy||phase==='dbl'||(cred<=0&&win<=0))return;if(win>0){cred+=win;win=0;dbl=0;phase='idle'}busy=true;opt();const amt=cred*unit;
@@ -328,7 +338,7 @@ async function cashOut(){if(busy||phase==='dbl'||(cred<=0&&win<=0))return;if(win
 /* 메달을 눌러 내 지갑으로 짤랑짤랑 */
 async function collect(){if(!trayAmt||collecting)return;collecting=true;const amt=trayAmt;trayAmt=0;const t=$('jktray');t.classList.remove('ready');
  const b0=bal();setBal(b0+amt);try{STATS.win('jk',amt)}catch(e){}const bl=$('jkbal'),dst=bl.getBoundingClientRect(),tx=dst.left+dst.width*.25,ty=dst.top+dst.height/2;
- const ms=[...t.querySelectorAll('.jkmd')];const n=Math.max(ms.length,12),MU=URL_(MEDAL);const tr=t.getBoundingClientRect();let got=0;
+ const ms=[...t.querySelectorAll('.jkmd')];const n=Math.max(ms.length,12),MU=mU();const tr=t.getBoundingClientRect();let got=0;
  for(let i=0;i<n;i++){const src=ms[i];let r;if(src){r=src.getBoundingClientRect();src.remove()}else r={left:tr.left+Math.random()*tr.width,top:tr.top+tr.height/2,width:24};
   const f=document.createElement('img');f.className='jkfly';f.src=MU;f.style.left=r.left+'px';f.style.top=r.top+'px';document.body.appendChild(f);
   const mx=(r.left+tx)/2+(Math.random()-.5)*120,my=Math.min(r.top,ty)-60-Math.random()*80;
@@ -337,7 +347,7 @@ async function collect(){if(!trayAmt||collecting)return;collecting=true;const am
   if(i%2===0)sfx('clink',1,0,.035);await sleep(n>40?22:34)}
  await sleep(700);$('jkbal').textContent=fmt(bal());sfx('chaching');msg(`${fmt(amt)}G 가져갔어요! ★ INSERT COIN ★`,false);A().renderBal&&A().renderBal();collecting=false}
 
-function open(){if(!A())return;if(!ui)build();ui.classList.add('on');document.body.classList.add('jkon');try{A().AUDIO.play('jk')}catch(e){}try{window.TLApp&&TLApp.orient('portrait')}catch(e){}
+function open(){if(!A())return;if(!ui)build();ui.classList.add('on');requestAnimationFrame(()=>ledDraw(LEDON));setTimeout(()=>ledDraw(LEDON),400);document.body.classList.add('jkon');try{A().AUDIO.play('jk')}catch(e){}try{window.TLApp&&TLApp.orient('portrait')}catch(e){}
  $('jksnd').textContent=A().AUDIO.st.sfx?'소리':'무음';phase=cred>0?'idle2':'idle';paint();opt();lamps(-1);hands(null);face('idle');
  if(!open.once){open.once=1;setTimeout(()=>say('어서 와! 짱깸뽀 한 판 할래?'),400)}
  /* 대기 중 램프 반짝 */

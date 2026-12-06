@@ -210,7 +210,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  $('nhrok').onclick=()=>{const v=rngVal();$('nhrp').classList.remove('on');meAct({t:'raise',to:v})};
 }
 let rMin=0,rMax=0;
-function pickDiscard(){return new Promise(res=>{const h=sEl(0).querySelector('.nhhole');const ds=[...h.querySelectorAll('.nhc')];$('nhpick').classList.add('on');ds.forEach(d=>d.classList.add('pk'));
+function pickDiscard(){return new Promise(res=>{const h=sEl(0).querySelector('.nhhole');const ds=[...h.querySelectorAll('.nhc:not(.gone)')];$('nhpick').classList.add('on');ds.forEach(d=>d.classList.add('pk'));
  const done=i=>{ds.forEach(d=>{d.classList.remove('pk');d.onclick=null});$('nhpick').classList.remove('on');clearTimeout(to);sfx('tick');res(i)};
  ds.forEach((d,i)=>d.onclick=()=>done(i));
  /* 20초 안에 안 고르면 자동 */
@@ -350,8 +350,8 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  const rD=P.filter(p=>p.inh&&p.remote).map(p=>discardRemote(p,W).then(i=>{p.dx=i}));
  for(const p of P){if(!p.inh||!p.i||p.remote)continue;let bi=0,bs=-1;for(let x=0;x<3;x++){const h=p.hole.filter((_,j)=>j!==x),sc=chen(h)+Math.random()*.8;if(sc>bs){bs=sc;bi=x}}p.dx=bi}
  const md=await myD;if(P[0].inh)P[0].dx=md;await Promise.all(rD);
- for(const p of P){if(!p.inh)continue;const h=sEl(p.i).querySelector('.nhhole'),ds=[...h.querySelectorAll('.nhc')],d=ds[p.dx];
-  d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-120%) rotate(25deg)',opacity:0}],{duration:350,fill:'forwards'}).onfinish=()=>d.remove();p.hole.splice(p.dx,1);if(p.i)act(p,'버리기')}
+ for(const p of P){if(!p.inh)continue;const h=sEl(p.i).querySelector('.nhhole'),ds=[...h.querySelectorAll('.nhc:not(.gone)')],d=ds[p.dx];if(d){d.classList.add('gone');d.onclick=null;
+  d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-120%) rotate(25deg)',opacity:0}],{duration:350,fill:'forwards'}).onfinish=()=>d.remove()}p.hole.splice(p.dx,1);if(p.i)act(p,'버리기')}
  sfx2('cardSlide');await W(TT(500,250));myInfo();
  const st=[[3,'플랍'],[1,'턴'],[1,'리버'],[0,'히든']];
  for(let s=0;s<4;s++){stage=st[s][1];RAISES=0;P.forEach(p=>p.chk=false);
@@ -381,7 +381,7 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
 function pots(){const ins=P.filter(p=>p.inh&&p.total>0);const lv=[...new Set(ins.map(p=>p.total))].sort((a,b)=>a-b);let prev=0;const out=[];
  for(const L of lv){let amt=0;for(const p of ins)amt+=Math.min(p.total,L)-Math.min(p.total,prev);const el=live().filter(p=>p.total>=L);if(!el.length&&out.length)out[out.length-1].amt+=amt;else out.push({amt,el:el.length?el:live()});prev=L}
  return out}
-async function reveal(p){p.shown=true;snap();const h=sEl(p.i).querySelector('.nhhole');const ds=h.querySelectorAll('.nhc');for(let k=0;k<ds.length;k++){if(ds[k].dataset.up)continue;ds[k].dataset.up=1;await flipIn(ds[k],p.hole[k])}}
+async function reveal(p){p.shown=true;snap();const h=sEl(p.i).querySelector('.nhhole');const ds=h.querySelectorAll('.nhc:not(.gone)');for(let k=0;k<ds.length;k++){if(ds[k].dataset.up)continue;ds[k].dataset.up=1;await flipIn(ds[k],p.hole[k])}}
 
 async function award(list,W,sd){let meWon=0,best=null;const gain=new Map(),winS=new Set();let mainWs=null;
  for(let k=0;k<list.length;k++){const pt=list[k];if(!pt.amt)continue;let ws=pt.el;

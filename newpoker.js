@@ -242,7 +242,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  $('nprok').onclick=()=>{const v=rngVal();$('nprp').classList.remove('on');meAct({t:'raise',to:v})};
 }
 let rMin=0,rMax=0;
-function pickCard(label,auto){return new Promise(res=>{$('np').classList.add('picking');const h=sEl(0).querySelector('.nphole');const ds=[...h.querySelectorAll('.npc')];$('nppick').textContent=label;$('nppick').classList.add('on');ds.forEach(d=>d.classList.add('pk'));
+function pickCard(label,auto){return new Promise(res=>{$('np').classList.add('picking');const h=sEl(0).querySelector('.nphole');const ds=[...h.querySelectorAll('.npc:not(.gone)')];$('nppick').textContent=label;$('nppick').classList.add('on');ds.forEach(d=>d.classList.add('pk'));
  const done=i=>{ds.forEach(d=>{d.classList.remove('pk');d.onclick=null});$('nppick').classList.remove('on');$('np').classList.remove('picking');clearTimeout(to);sfx('tick');res(i)};
  ds.forEach((d,i)=>d.onclick=()=>done(i));const to=setTimeout(()=>done(auto()),20000)})}
 const cardScore=c=>cR(c);
@@ -397,13 +397,13 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
  NPCH='카드 4장 · 1장 버리기';myInfo();DL.say('버릴 카드 한 장을 골라주세요~');await W(TT(400,200));
  {const myD=P[0].inh?pickDiscard():Promise.resolve(-1);const rD=P.filter(p=>p.inh&&p.remote).map(p=>discardRemote(p,W,'d').then(i=>{p.dx=i}));
   for(const p of P){if(p.inh&&p.i&&!p.remote)p.dx=aiDiscard(p.hole)}const md=await myD;if(P[0].inh)P[0].dx=md;await Promise.all(rD);
-  for(const p of P){if(!p.inh)continue;const ds=[...sEl(p.i).querySelector('.nphole').querySelectorAll('.npc')],d=ds[p.dx];if(d)d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-120%) rotate(25deg)',opacity:0}],{duration:350,fill:'forwards'}).onfinish=()=>d.remove();p.hole.splice(p.dx,1);if(p.i)act(p,'버리기')}
+  for(const p of P){if(!p.inh)continue;const ds=[...sEl(p.i).querySelector('.nphole').querySelectorAll('.npc:not(.gone)')],d=ds[p.dx];if(d){d.classList.add('gone');d.onclick=null}if(d)d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-120%) rotate(25deg)',opacity:0}],{duration:350,fill:'forwards'}).onfinish=()=>d.remove();p.hole.splice(Math.max(0,Math.min(p.hole.length-1,p.dx|0)),1);if(p.i)act(p,'버리기')}
   sfx2('cardSlide');snap();await W(TT(500,250))}
  /* 2) 3장 중 1장 오픈 */
  NPCH='카드 3장 · 1장 오픈';myInfo();DL.say('보여줄 카드 한 장을 골라주세요~');await W(TT(400,200));
  {const myO=P[0].inh?pickOpen():Promise.resolve(-1);const rO=P.filter(p=>p.inh&&p.remote).map(p=>discardRemote(p,W,'o').then(i=>{p.ox=i}));
   for(const p of P){if(p.inh&&p.i&&!p.remote)p.ox=aiOpen(p.hole)}const mo=await myO;if(P[0].inh)P[0].ox=mo;await Promise.all(rO);
-  for(const p of P){if(!p.inh)continue;const c=p.hole[p.ox];p.up.add(c);const d=[...sEl(p.i).querySelector('.nphole').querySelectorAll('.npc')][p.ox];if(d){d.dataset.up=1;if(p.i)flipIn(d,c);else d.classList.add('pub')}}
+  for(const p of P){if(!p.inh)continue;p.ox=Math.max(0,Math.min(p.hole.length-1,(p.ox|0)));const c=p.hole[p.ox];p.up.add(c);const d=[...sEl(p.i).querySelector('.nphole').querySelectorAll('.npc:not(.gone)')][p.ox];if(d){d.dataset.up=1;if(p.i)flipIn(d,c);else d.classList.add('pub')}}
   sfx('flip');snap();await W(TT(500,250))}
  NPCH='';myInfo();
  /* 4·5·6구 오픈, 7구 폭탄(공유), 8구 히든 */
@@ -438,7 +438,7 @@ async function hand(){const g=gen;const W=async ms=>{if(ms)await sleep(ms);if(g!
 function pots(){const ins=P.filter(p=>p.inh&&p.total>0);const lv=[...new Set(ins.map(p=>p.total))].sort((a,b)=>a-b);let prev=0;const out=[];
  for(const L of lv){let amt=0;for(const p of ins)amt+=Math.min(p.total,L)-Math.min(p.total,prev);const el=live().filter(p=>p.total>=L);if(!el.length&&out.length)out[out.length-1].amt+=amt;else out.push({amt,el:el.length?el:live()});prev=L}
  return out}
-async function reveal(p){p.shown=true;snap();const h=sEl(p.i).querySelector('.nphole');const ds=h.querySelectorAll('.npc');for(let k=0;k<ds.length;k++){if(ds[k].dataset.up)continue;ds[k].dataset.up=1;await flipIn(ds[k],p.hole[k])}}
+async function reveal(p){p.shown=true;snap();const h=sEl(p.i).querySelector('.nphole');const ds=h.querySelectorAll('.npc:not(.gone)');for(let k=0;k<ds.length;k++){if(ds[k].dataset.up)continue;ds[k].dataset.up=1;await flipIn(ds[k],p.hole[k])}}
 
 async function award(list,W,sd){let meWon=0,best=null;const gain=new Map(),winS=new Set();let mainWs=null;
  for(let k=0;k<list.length;k++){const pt=list[k];if(!pt.amt)continue;let ws=pt.el;
