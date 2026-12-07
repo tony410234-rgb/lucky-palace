@@ -273,7 +273,7 @@ function put(p,a){a=Math.min(a,p.stack);p.stack-=a;p.bet+=a;p.total+=a;pot+=a;if
 
 const SPD=.85,TT=(a,b)=>api().T(a*SPD,b*SPD);
 const talkLeft=()=>{try{return api().speechLeft()}catch(e){return 0}};
-async function decideAI(p,W){await W(Math.max(TT(1000+Math.random()*700,400),talkLeft()+170));
+async function decideAI(p,W){await W(Math.max(TT(650+Math.random()*500,300),Math.min(talkLeft(),700)+60));
  const tc=cur-p.bet,lv=live().length,nOpp=lv-1;const eq=equity(p.hole,board,nOpp,200);const rel=eq*lv+(Math.random()-.5)*.25;const r=Math.random();
  const po=tc/(pot+tc);const R_=k=>kAct(p,k);
  if(tc===0){if(p.ai&&p.ai.trap&&rel>2&&r<.4)return {t:'check'};if(rel>1.25-p.aggr*.4&&r<.5+p.aggr*.45)return R_(rel>2.1?'half':'quarter')||R_('bbing')||{t:'check'};if(r<.2+p.bluff*.35)return R_(r<p.bluff*.3?'half':'bbing')||{t:'check'};return {t:'check'}}
@@ -325,7 +325,7 @@ const sfx2=(k,...x)=>{try{api().sfx(k,...x)}catch(e){}};
 async function betRound(first,W){let i=first,g=0;
  while(g++<300){const lv=live();if(lv.length<=1)return;const able=lv.filter(p=>!p.allin);if(!able.length)return;
   if(able.every(p=>p.acted&&p.bet===cur))return;if(able.length===1&&able[0].bet>=cur&&lv.length>1&&(able[0].acted||lv.every(q=>q.allin||q===able[0])))return;
-  const p=P[i];if(p.inh&&!p.folded&&!p.allin&&!(p.acted&&p.bet===cur)){turn(p.i);const a=p.i===0?await decideMe():p.remote?await decideRemote(p,W):await decideAI(p,W);await W(0);apply(p,a);turn(-1);await W(Math.max(TT(600,250),talkLeft()+150))}
+  const p=P[i];if(p.inh&&!p.folded&&!p.allin&&!(p.acted&&p.bet===cur)){turn(p.i);const a=p.i===0?await decideMe():p.remote?await decideRemote(p,W):await decideAI(p,W);await W(0);apply(p,a);turn(-1);await W(Math.max(TT(380,180),Math.min(talkLeft(),600)+40))}
   i=(i+1)%5}}
 
 async function collect(W){const any=P.some(p=>p.bet);if(any){evt({t:'col',bs:P.filter(p=>p.bet).map(p=>p.i)});sfx2('chipSlide');P.forEach(p=>{if(p.bet)chipFly($('nhb'+p.i),$('nhpot'),2)});await W(TT(450,250))}P.forEach(p=>{p.bet=0;p.acted=false;paint(p)});cur=0;minR=T.bb}
